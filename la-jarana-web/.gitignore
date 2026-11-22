@@ -6,3 +6,7 @@ src/assets/fonts/*.otf
 src/assets/fonts/*.ttf
 src/assets/fonts/*.woff
 src/assets/fonts/*.woff2
+
+# PDF originales de los comunicados: citan a personas reales, no se publican (repo público)
+la-jarana-assets/comunicados/originales/
+dist-test

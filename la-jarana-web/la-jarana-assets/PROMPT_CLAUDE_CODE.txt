@@ -1,58 +1,54 @@
-Cambios en la web de La Jarana. Copia esta carpeta (la-jarana-assets/) dentro del proyecto y usa sus archivos tal cual. Cambia SOLO lo que se indica; el resto se queda como está.
+Cambios en la web de La Jarana. Copia la carpeta la-jarana-assets/ dentro del proyecto y usa sus archivos tal cual. Cambia SOLO lo que se indica; el resto se queda como está. Mobile-first (390x844 y 360x800 sin solapes ni desbordes). Nunca pidas ni escribas claves: GEMINI_API_KEY la configura Gonzalo con `npx wrangler secret put GEMINI_API_KEY`.
 
-1. VASO QUE SE LLENA → EN EL HERO
-Mover la animación de "sírvete una" (vaso que se llena con el scroll + porcentaje + texto) a la PRIMERA pantalla, la que se ve nada más entrar. Fusionarla con el vaso 3D del hero; no puede haber dos vasos.
-- Al entrar se ve el vaso vacío girando, el título y el texto "haz scroll para servirte una".
-- El hero se queda anclado (sticky, 100svh) mientras se llena: chorro de cerveza desde arriba, porcentaje subiendo y espuma que rebosa al 100% (vaso.setFill(progreso) de vaso3d/vaso3d.js).
-- Al llegar al 100% se suelta y entra directamente la siguiente sección, sin hueco.
-- Eliminar la sección del vaso que había más abajo.
-- En móvil (390x844 y 360x800) caben a la vez el vaso, el porcentaje y el texto, sin solaparse.
-- prefers-reduced-motion: vaso ya lleno, sin anclaje.
+1. VASO QUE SE LLENA EN EL HERO
+Mover la animación "sírvete una" (vaso que se llena con el scroll + porcentaje + texto) a la PRIMERA pantalla, fusionada con el vaso 3D del hero (vaso3d/vaso3d.js, vaso.setFill(progreso)). Un solo vaso.
+- Hero anclado (sticky, 100svh; ningún ancestro con overflow hidden/auto: usar overflow-x: clip) mientras se llena: chorro desde arriba, porcentaje y espuma que rebosa al 100%.
+- Al 100% se suelta y entra la siguiente sección sin hueco. Eliminar la sección del vaso de más abajo.
+- prefers-reduced-motion: vaso lleno y sin anclaje.
 
-2. QUITAR EL ESCUDO DE RUBIELOS
-Eliminar el escudo/logo de Rubielos de Mora y el hueco [FALTA ESCUDO RUBIELOS] de toda la web, sin dejar espacios vacíos.
+2. QUITAR escudo de Rubielos y el hueco [FALTA ESCUDO RUBIELOS], sin dejar espacios vacíos.
+3. QUITAR la categoría "Merchandising en acción" de la galería.
 
-3. QUITAR "MERCHANDISING EN ACCIÓN"
-En las pruebas gráficas/galería, borrar la categoría "Merchandising en acción". El merchandising solo tiene su propio apartado.
+4. SELLO OFICIAL (sello/sello_la_jarana.png, no recolorear ni redibujar)
+Sustituye a cualquier otro sello. Va SIEMPRE en todos los comunicados (publicados y generados), abajo a la derecha, girado -6° a -10°, mix-blend-mode: multiply. Animación "golpe de sello" al entrar en pantalla (grande y desenfocado, baja de golpe con rebote y vibración corta; una vez por comunicado). También favicon (512x512) y og:image junto al logo.
 
-4. SELLO OFICIAL DE LA JARANA (sello/sello_la_jarana.png)
-Es el sello real de la peña (tinta azul, PNG transparente 1254x1254). Sustituye a CUALQUIER otro sello que haya ahora en la web.
-- Va SIEMPRE en todos los comunicados (los publicados y los generados), abajo a la derecha, ligeramente girado (-6° a -10°) y en mix-blend-mode: multiply para que parezca tinta estampada sobre el papel.
-- Animación de entrada al hacer scroll: "golpe de sello" (aparece grande y desenfocado, baja de golpe a su tamaño con un pequeño rebote y una vibración muy corta del papel). Solo una vez por comunicado.
-- Úsalo también como favicon (versión recortada a 512x512) y como imagen de previsualización (og:image) junto al logo.
-- No recolorear ni redibujar el sello.
-
-5. SECCIÓN COMUNICADOS (formato oficial)
-Los comunicados de la web tienen que reproducir el formato real de la peña (referencia: comunicados/comunicado_14sep_referencia.jpg):
-- Hoja blanca tipo papel con sombra suave, en columna centrada (máx. ~720px; en móvil a ancho completo con márgenes de 16px).
+5. COMUNICADOS: PLANTILLA OFICIAL (referencia: comunicados/comunicado_14sep_referencia.jpg)
+- Hoja blanca con sombra suave, columna centrada (máx. ~720px; en móvil ancho completo con márgenes de 16px).
 - Cabecera: silueta del logo centrada + "La Jarana" / "Rubielos de Mora" en serif clásica.
-- Primera frase en MAYÚSCULAS NEGRITA con letra capital grande ("L" de LA JARANA ocupando 3 líneas).
-- Puntos numerados con sangría, subpuntos numerados, y las palabras clave en negrita cursiva.
-- Pie a tres columnas: "Make Rubielos Great Again" · "1 de 2" · "CEO of Gúdar-Javalambre".
-- Sello oficial (punto 4) abajo a la derecha.
-- Encima de cada comunicado, la etiqueta "Comunicado · fecha".
-Comunicado real para publicar (transcribirlo EXACTO, sin cambiar ni una palabra):
-   Fecha: 14 de septiembre
-   LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:
-   1. Que agradece la asistencia a todas las personas que nos acompañaron durante la tarde del sábado.
-   2. Que agradece con mayor fuerza si cabe a las siguientes personas:
-      1. A Dios.
-      2. A DJ Chisco por su por su trabajo a los mandos de la música.
-      3. Al Mago Mel por la donación desinteresada del altavoz que hizo posible que pudiéramos bailar y beber bajo el sol.
-      4. A Los Colgaos, íntimo y principal colaborador logístico, por su apoyo incondicional en la preparación y desarrollo del tardeo; así como por la donación de diferentes bebestibles.
-      5. A La Penúltima por la preparación y logística del Bingo.
-      6. A El Xity / El Vicio por la donación de su altavoz.
-      7. A Javier Baleriola, compañero, por la donación e instalación de los focos.
-      8. A todo el mundo que, con su colaboración, hizo posible una tarde deliciosa (pidiendo humildes disculpas si no se han visto nombrados explícitamente)
-   3. Que La Jarana ha aprobado y convocado (D.M): El IV Tardeo de la Jarana para las Fiestas Patronales de 2027.
-   (Negrita cursiva en: agradece; agradece con mayor fuerza si cabe; Dios; DJ Chisco; Mago Mel; Los Colgaos; La Penúltima; El Xity / El Vicio; Javier Baleriola; todo el mundo; y la línea final "El IV Tardeo de la Jarana para las Fiestas Patronales de 2027", centrada y más grande.)
-   Nota: "por su por su" está así en el original; mantenerlo.
-- Estructura de datos: los comunicados salen de un archivo comunicados.json (fecha, titular, puntos, subpuntos, palabras en negrita) para que añadir uno nuevo sea solo añadir una entrada. El más reciente arriba.
-- El generador "Crea tu propio comunicado" usa EXACTAMENTE esta misma plantilla y el mismo sello (con la línea "Comunicado proporcionado por La Jarana" en el pie). Todo el texto siempre dentro del marco, también en la imagen descargada.
+- Primera frase en MAYÚSCULAS NEGRITA con capital grande (3 líneas). Puntos numerados con sangría, subpuntos, palabras clave en negrita cursiva.
+- Pie a tres columnas: "Make Rubielos Great Again" · "1 de 2" · "CEO of Gúdar-Javalambre". Sello abajo a la derecha. Encima, etiqueta "Comunicado · fecha".
+- Datos desde comunicados/comunicados.json (fecha, motivo, puntos, subpuntos, negritas, "publicar"). Añadir uno = añadir una entrada. Solo se muestran los de "publicar": true. Añadir "motivo" (frase corta) a cada entrada.
+- Publicar el real del 14 de septiembre TRANSCRITO EXACTO (conservar "por su por su"): apertura "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:"; 1. agradece asistencia tarde del sábado; 2. agradece con mayor fuerza si cabe: Dios, DJ Chisco, Mago Mel, Los Colgaos, La Penúltima, El Xity / El Vicio, Javier Baleriola, todo el mundo; 3. "Que La Jarana ha aprobado y convocado (D.M): El IV Tardeo de la Jarana para las Fiestas Patronales de 2027." (centrado y más grande). El texto completo está en el JSON (id 2026-09-14-tardeo-gracias) y en el PDF de comunicados/originales.
 
-6. VERIFICACIÓN con Playwright en 390x844, 360x800 y 1440:
-- capturas del hero al 0%, 50% y 100% de llenado, con todo visible y la sección siguiente entrando justo después;
-- captura del comunicado del 14 de septiembre comparada con la referencia (mismo formato, texto idéntico, sello abajo a la derecha);
-- captura de un comunicado generado en "Largo" con todo dentro del marco y el sello;
-- comprobar que no queda rastro del escudo ni de "Merchandising en acción".
-Sin errores de consola. Al ser un cambio grande, pasar la revisión con Codex antes de dar por terminado.
+6. COMUNICADOS: CARRUSEL + ARCHIVO
+- Pantalla principal: los 3 ÚLTIMOS, el más reciente primero, de uno en uno. Flechas ‹ ›, puntos 1·2·3, swipe (scroll-snap horizontal) y teclado ←/→; se puede ir 1→2→3 y volver.
+- Debajo, botón "Ver todos los comunicados": archivo completo (modal a pantalla completa en móvil o /comunicados), sin repetidos, del más reciente al más antiguo. Cada fila: FECHA + MOTIVO en negrita (ej. "Horario de la piscina") para saber de qué va antes de abrirlo. Al tocar una fila se abre ese comunicado con la plantilla y el sello.
+
+7. MERCHANDISING
+- OFICIAL (4 tarjetas): Sudadera · Peto · Vaso · Pegatinas. Pegatinas = UNA tarjeta con pestañas V1 (merch/merch_pegatina.png) y V2 ("Próximamente", placeholder). Sudadera y peto: placeholder elegante [FALTA IMAGEN], sin generar nada.
+- PRÓXIMAMENTE (tarjetas grises, sin clic): Camiseta · Pañuelo. Eliminar cualquier otro producto (pantalón, bandera, bandana...).
+- Datos en merch.json. 1 columna en 360-390px, 2 en tablet, 4 en escritorio.
+
+8. GENERADOR DE COMUNICADOS CON IA
+Que cualquiera cree un comunicado "en coña pero con voz muy profesional" sobre Rubielos de Mora. Ej.: "comunicado de la Peña del Castañazo quejándose de que les han robado el cubo de la basura, acusando a...".
+Flujo en 3 pasos (cómodo en móvil):
+ 1) "¿Qué ha pasado?": texto libre (máx. 600 caracteres) + EMISOR (por defecto "La Jarana"; puede ser otra peña, "La Comisión"...).
+ 2) Preguntas de la IA: el Worker devuelve 2-3 preguntas de seguimiento personalizadas (¿a quién acusa?, ¿qué exige?, ¿se convoca algo?), cada una con 3-4 chips + opción de escribir.
+ 3) Estilo: Tono (Solemne institucional / Notarial tipo BOE / Gamberro de peña / Épico "Make Rubielos Great Again") + Extensión (Muy simple ≈2 puntos / Medio ≈3-4 / Largo ≈5-6 con subpuntos). Botón "Redactar comunicado".
+Backend: Cloudflare Worker con /preguntas y /redactar que llaman a Gemini (env.GEMINI_API_KEY). Prompt de sistema: guia_estilo + 4-5 ejemplos de comunicados/comunicados.json elegidos por afinidad al tema (few-shot, se leen en cada llamada); fórmulas de apertura/cierre, "Que…", "D.M", humor seco y solemne sobre asuntos triviales; español de España; devolver SOLO JSON válido con el esquema del JSON (emisor, titular, puntos[], subpuntos[], negritas[], cierre). Prohibido: insultos, vulgaridades, contenido sexual, odio, violencia, datos personales, acusar o ridiculizar a personas reales con nombre y apellidos (valen peñas, motes inofensivos y colectivos genéricos); reconducirlo con humor. Los originales citan personas reales: no publicarlos tal cual (en el JSON están anonimizados).
+Seguridad (Regla 8): validar y recortar en servidor, rate limit por IP (5/min, 30/día), CORS solo del dominio, timeouts, reintento si el JSON no es válido, respaldo con plantillas locales sin clave o al superar el límite.
+Resultado: plantilla oficial (punto 5) con el EMISOR en cabecera. Todo el texto EDITABLE tocándolo, botones "Otra versión" y "Descargar" (story 1080x1920 y A4, todo dentro del marco). Pie FIJO, NO editable ni eliminable (tampoco en la descarga): sello oficial pequeño abajo a la derecha, debajo "MAKE RUBIELOS GREAT AGAIN" en Mencken, y la línea "Comunicado creado por La Jarana".
+
+9. "MANDA TU FOTO"
+- En la galería, botón "¿Sales en alguna foto de La Jarana? Súbela". Formulario: <input type="file" accept="image/*" multiple> (máx. 5 fotos, 15 MB; fototeca iPhone/Android o Archivos), nombre o mote (opcional), evento (Tardeo, Fiestas patronales, El pajar, Otro), casilla OBLIGATORIA "Autorizo a La Jarana a publicar esta foto y confirmo que las personas que salen están de acuerdo".
+- Navegador: HEIC→JPEG, máx. 2560px y ELIMINAR EXIF (sobre todo GPS) antes de subir.
+- Servidor (Worker + R2): validar tipo real (magic bytes) y tamaño, rate limit, honeypot y Turnstile. Se guardan como "pendientes": NADA se publica sin aprobación.
+- Aviso por correo a baguenita2@gmail.com (variable NOTIFY_EMAIL del Worker) con miniatura, evento, nombre y botones firmados "Aprobar" / "Rechazar" (token de un solo uso, caduca a los 7 días). /admin protegido con Cloudflare Access para ver, aprobar, rechazar y borrar. Al aprobar, la foto pasa a la galería de su evento.
+
+10. VERIFICACIÓN con Playwright (390x844, 360x800, 1440), sin errores de consola:
+- hero al 0%, 50% y 100% con la sección siguiente entrando justo después;
+- comunicado del 14 de septiembre idéntico a la referencia; carrusel 1→2→3→2; archivo sin repetidos con fecha y motivo;
+- generador de punta a punta con "Peña del Castañazo / cubo de la basura" en los 4 tonos, en "Largo" todo dentro del marco; sello y pie imposibles de borrar, también en la descarga;
+- merch con 4 oficiales, pestañas V1/V2 y 2 "próximamente"; sin rastro del escudo ni de "Merchandising en acción";
+- subida de foto de prueba en móvil: queda pendiente, no sale en la galería hasta aprobarla y no conserva EXIF.
+Cambio grande: revisión con Codex antes de darlo por terminado.

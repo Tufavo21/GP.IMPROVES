@@ -1,15 +1,19 @@
-// Comunicados oficiales: salen de comunicados.json. Para publicar uno nuevo basta con añadir una
+// Comunicados oficiales: salen de comunicados.json. Para publicar uno nuevo basta con añadir una entrada con "publicar": true
 // entrada AL PRINCIPIO del array (el más reciente arriba). Campos:
 //   fecha      → "14 de septiembre" (se muestra como "Comunicado · fecha")
+//   motivo     → frase corta para el archivo ("Horario de la piscina")
+//   emisor     → quien firma la cabecera (por defecto "La Jarana")
 //   titular    → primera frase, en MAYÚSCULAS (la primera letra sale como capital grande)
 //   puntos[]   → { texto, negrita?: [frases], subpuntos?: [{ texto, negrita? }], destacado?: "línea centrada y grande" }
 // "negrita" son frases EXACTAS del texto que salen en negrita cursiva.
-import DATA from './comunicados.json';
+// Solo los publicados ("publicar": true): los filtra el plugin jarana-comunicados de vite.config.js.
+import DATA from 'virtual:comunicados';
 
 export const FIRMA = 'CEO of Gúdar-Javalambre';
 export const ESLOGAN = 'Make Rubielos Great Again';
 export const PAGINA = '1 de 2';
 export const PROPORCIONADO = 'Comunicado proporcionado por La Jarana';
+export const CREADO = 'Comunicado creado por La Jarana';
 export const FORMULA = 'LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:';
 
 const norm = (p) => ({
@@ -29,7 +33,7 @@ const slidesDe = (c) => [
 ];
 
 export const COMUNICADOS = DATA.map((c, i) => {
-  const out = { id: `c${DATA.length - i}`, fecha: String(c.fecha || ''), titular: String(c.titular || FORMULA), puntos: (c.puntos || []).map(norm) };
+  const out = { id: c.id || `c${DATA.length - i}`, fecha: String(c.fecha || ''), motivo: String(c.motivo || ''), emisor: String(c.emisor || 'La Jarana'), titular: String(c.titular || FORMULA), puntos: (c.puntos || []).map(norm) };
   return { ...out, slides: slidesDe(out) };
 });
 

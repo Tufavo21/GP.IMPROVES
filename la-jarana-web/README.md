@@ -19,6 +19,23 @@ Para activar la IA, desde `worker/` en tu terminal:
 6. Build de la web con `VITE_COMUNICADO_API=<esa URL> npm run build`.
 Modelo por defecto `gemini-2.5-flash` (cámbialo con la variable `GEMINI_MODEL` si Google lo retira).
 
+## Generador con IA y "Manda tu foto" (Cloudflare Worker en `worker/`)
+Rutas: `POST /preguntas`, `POST /redactar` (Gemini con guía de estilo + 4-5 comunicados reales como ejemplo),
+`POST /fotos`, `GET /galeria`, `/img/galeria/…`, `/moderar` (enlace del correo → confirmar → POST) y `/admin`.
+Sin Worker la web funciona igual: plantillas locales para el generador y aviso de Instagram para las fotos.
+
+Pasos (en `worker/`, en tu terminal):
+1. `npx wrangler login`
+2. `npx wrangler r2 bucket create la-jarana-fotos`
+3. `npx wrangler kv namespace create RL_KV` → pega el id en `wrangler.toml` (la subida de fotos NO funciona sin él).
+4. Secretos: `npx wrangler secret put GEMINI_API_KEY`, `npx wrangler secret put TURNSTILE_SECRET`, `npx wrangler secret put MOD_SECRET` (cadena aleatoria larga, ≥24 caracteres).
+5. En Cloudflare: Email Routing con `baguenita2@gmail.com` verificado y un remitente de tu dominio (`MAIL_FROM`); una aplicación de **Access** que proteja `/admin` (pon `ACCESS_TEAM` y `ACCESS_AUD`); un widget de **Turnstile**.
+6. Rellena `PUBLIC_URL` y `ALLOWED_ORIGINS` en `wrangler.toml` y `npx wrangler deploy`.
+7. Build de la web con `VITE_COMUNICADO_API=https://la-jarana.<cuenta>.workers.dev VITE_TURNSTILE_SITEKEY=<site key> npm run build`.
+
+Fotos: el navegador las reduce a 2560 px y las re-codifica en JPEG (sin EXIF/GPS); el Worker solo acepta JPEG,
+vuelve a quitar metadatos, las guarda como **pendientes** y avisa por correo. Nada sale en la galería sin aprobar.
+
 ## Mapa (modo GTA)
 MapLibre + OpenFreeMap "liberty" (sin clave) + relieve terrarium de AWS Open Data. Pajar: 40.187750, -0.654778.
 Los avisos de consola sobre iconos que faltan ("swimming_pool", "gate"…) vienen del estilo de OpenFreeMap, no de la web.
@@ -27,7 +44,7 @@ Los avisos de consola sobre iconos que faltan ("swimming_pool", "gate"…) viene
 Salen de `src/content/comunicados.json`: para publicar uno nuevo, añade una entrada AL PRINCIPIO del array (el más reciente arriba) con `fecha`, `titular`, `puntos` (`texto`, `negrita`, `subpuntos`, `destacado`). Las frases de `negrita` salen en negrita cursiva. El sello oficial (`public/img/sello.webp`, del PNG de `la-jarana-assets/sello/`) se estampa siempre abajo a la derecha.
 
 ## Pendiente (no inventado)
-- Mockups de sudadera y peto → `img` en `src/content/site.js` (MERCH).
+- Mockups de sudadera y peto (y pegatina V2) → `img` en `src/content/merch.json`.
 - Fotos de ambiente → `src/assets/galeria/<tardeos|fiestas|pajar>/` (se detectan solas).
 - Imagen estática del mapa para el fallback sin WebGL (ahora muestra la foto del interior del pajar).
 - Año de fundación y dominio.

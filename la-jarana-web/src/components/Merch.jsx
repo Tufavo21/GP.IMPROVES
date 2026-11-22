@@ -1,13 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { MERCH } from '../content/site.js';
+import MERCH from '../content/merch.json';
 import { MaskWords } from './Reveal.jsx';
 import Sticker from './Sticker.jsx';
 
 const VasoCanvas = lazy(() => import('./VasoCanvas.jsx'));
 
-function Ph({ m }) {
-  return m.img ? <img src={m.img} alt={m.alt} loading="lazy" className={m.img.endsWith('.jpg') ? 'cover' : undefined} /> : <span className="m-falta"><span className="g-logo" aria-hidden="true" />[FALTA IMAGEN]</span>;
+// Imagen del producto o placeholder elegante ([FALTA IMAGEN] / Próximamente). Nada se genera.
+function Ph({ img, alt, proximamente }) {
+  if (img) return <img src={img} alt={alt || ''} loading="lazy" />;
+  return <span className="m-falta"><span className="g-logo" aria-hidden="true" />{proximamente ? 'Próximamente' : '[FALTA IMAGEN]'}</span>;
 }
 
 // Detalle: imagen grande o, para el vaso, el vaso 3D interactivo.
@@ -28,7 +30,7 @@ function Detalle({ m, onClose }) {
         transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
         <button ref={closeRef} className="m-close" onClick={onClose} aria-label="Cerrar">✕</button>
         <div className={`m-big ${m.tipo === 'vaso3d' ? 'is-3d' : ''}`}>
-          {m.tipo === 'vaso3d' ? <Suspense fallback={null}><VasoCanvas /></Suspense> : <Ph m={m} />}
+          {m.tipo === 'vaso3d' ? <Suspense fallback={null}><VasoCanvas /></Suspense> : <Ph img={m.img} alt={m.alt} proximamente={m.proximamente} />}
         </div>
         <div className="m-info">
           <h3 id="m-title" className="display">{m.nombre}</h3>
@@ -37,6 +39,32 @@ function Detalle({ m, onClose }) {
         </div>
       </motion.div>
     </motion.div>
+  );
+}
+
+// Tarjeta oficial. Las pegatinas son UNA tarjeta con pestañas V1 / V2.
+function Tarjeta({ m, i, onOpen }) {
+  const [v, setV] = useState(0);
+  const ver = m.versiones?.[v];
+  const img = ver ? ver.img : m.img;
+  const datos = ver ? { ...m, nombre: `${m.nombre} · ${ver.nombre}`, img: ver.img, alt: ver.alt, proximamente: ver.proximamente } : m;
+  return (
+    <motion.li initial={{ y: 50, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: 0.25 }}
+      transition={{ type: 'spring', stiffness: 130, damping: 20, delay: (i % 4) * 0.06 }}>
+      <motion.article className="m-card" whileHover={{ y: -8, rotate: i % 2 ? 1.2 : -1.2 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+        {m.versiones && (
+          <div className="m-tabs" role="tablist" aria-label={`Versiones de ${m.nombre}`}>
+            {m.versiones.map((x, k) => (
+              <button key={x.id} role="tab" aria-selected={k === v} className={k === v ? 'on' : ''} onClick={() => setV(k)}>{x.nombre}{x.proximamente ? ' · pronto' : ''}</button>
+            ))}
+          </div>
+        )}
+        <span className="m-ph" role={m.versiones ? 'tabpanel' : undefined}><Ph img={img} alt={ver?.alt || m.alt} proximamente={ver?.proximamente} /></span>
+        <h3 className="m-name display">{m.nombre}</h3>
+        <p className="m-txt">{m.txt}</p>
+        <button className="m-more" onClick={() => onOpen(datos)} aria-haspopup="dialog">{m.tipo === 'vaso3d' ? 'Girar en 3D →' : 'Ver de cerca →'}</button>
+      </motion.article>
+    </motion.li>
   );
 }
 
@@ -50,20 +78,19 @@ export default function Merch() {
         <p className="kicker">Merchandising</p>
         <h2 id="t-mer" className="display big"><MaskWords text="Ponte la peña encima" /></h2>
         <p className="lead">Edición limitada. Como nosotros.</p>
+        <h3 className="m-group">Oficial</h3>
         <ul className="merch">
-          {MERCH.map((m, i) => (
-            <motion.li key={m.id} className={m.destacado ? 'is-big' : ''}
-              initial={{ y: 50, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: 0.25 }}
-              transition={{ type: 'spring', stiffness: 130, damping: 20, delay: (i % 3) * 0.07 }}>
-              <motion.button className="m-card" onClick={() => setOpen(m)} aria-haspopup="dialog"
-                whileHover={{ y: -8, rotate: i % 2 ? 1.2 : -1.2 }} whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                <span className="m-ph"><Ph m={m} /></span>
-                <span className="m-name display">{m.nombre}</span>
-                <span className="m-txt">{m.txt}</span>
-                <span className="m-more">{m.tipo === 'vaso3d' ? 'Girar en 3D →' : 'Ver de cerca →'}</span>
-              </motion.button>
-            </motion.li>
+          {MERCH.oficial.map((m, i) => <Tarjeta key={m.id} m={m} i={i} onOpen={setOpen} />)}
+        </ul>
+        <h3 className="m-group">Próximamente</h3>
+        <ul className="merch merch-pronto">
+          {MERCH.proximamente.map((m) => (
+            <li key={m.id}>
+              <article className="m-card is-pronto" aria-disabled="true">
+                <span className="m-ph"><span className="m-falta"><span className="g-logo" aria-hidden="true" />Próximamente</span></span>
+                <h3 className="m-name display">{m.nombre}</h3>
+              </article>
+            </li>
           ))}
         </ul>
       </div>

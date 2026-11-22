@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
+import MandaFoto from './MandaFoto.jsx';
 import { MaskWords } from './Reveal.jsx';
 import { GALERIA } from '../content/site.js';
 
@@ -8,8 +10,25 @@ const byCat = {};
 Object.keys(found).sort().forEach((k) => { const c = k.split('/').at(-2); (byCat[c] ||= []).push(found[k]); });
 const MIN = 4;
 
-function Grupo({ g, gi }) {
-  const fotos = byCat[g.id] ?? [];
+// Fotos aprobadas que manda la gente (Worker + R2). Solo salen las aprobadas.
+const API = (import.meta.env.VITE_COMUNICADO_API || '').replace(/\/$/, '');
+const API_OK = /^https:\/\/[\w.-]+\.workers\.dev$/.test(API);
+const CAT = { tardeo: 'tardeos', fiestas: 'fiestas', pajar: 'pajar', otro: 'otro' };
+function useAprobadas() {
+  const [f, setF] = useState({});
+  useEffect(() => {
+    if (!API_OK) return;
+    fetch(`${API}/galeria`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const out = {};
+      for (const x of j?.fotos || []) { const c = CAT[x.evento]; if (c && typeof x.url === 'string' && x.url.startsWith(`${API}/img/galeria/`)) (out[c] ||= []).push(x.url); }
+      setF(out);
+    }).catch(() => {});
+  }, []);
+  return f;
+}
+
+function Grupo({ g, gi, extra = [] }) {
+  const fotos = [...(byCat[g.id] ?? []), ...extra];
   const items = Array.from({ length: Math.max(MIN, fotos.length) }, (_, i) => fotos[i] ?? null);
   return (
     <section className="g-cat" aria-labelledby={`g-${g.id}`}>
@@ -33,13 +52,16 @@ function Grupo({ g, gi }) {
 }
 
 export default function Galeria() {
+  const aprobadas = useAprobadas();
+  const grupos = aprobadas.otro?.length ? [...GALERIA, { id: 'otro', titulo: 'Y otras pruebas', txt: 'Lo que nos habéis mandado.' }] : GALERIA;
   return (
     <section id="galeria" className="sec white" data-logo="white" aria-labelledby="t-gal">
       <div className="wrap">
         <p className="kicker">Galería</p>
         <h2 id="t-gal" className="display big"><MaskWords text="Pruebas gráficas" /></h2>
         <p className="lead">Por si alguien pensaba que exagerábamos.</p>
-        {GALERIA.map((g, gi) => <Grupo key={g.id} g={g} gi={gi} />)}
+        <MandaFoto />
+        {grupos.map((g, gi) => <Grupo key={g.id} g={g} gi={gi} extra={aprobadas[g.id] || []} />)}
       </div>
     </section>
   );

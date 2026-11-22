@@ -1,0 +1,18 @@
+{
+  "oficial": [
+    { "id": "sudadera", "nombre": "Sudadera", "txt": "Azul cielo y el logo a la espalda, para que se lea bien desde lejos.", "img": null },
+    { "id": "peto", "nombre": "Peto", "txt": "Con tu mote, por si alguien en el pueblo todavía no lo sabe.", "img": null },
+    { "id": "vaso", "nombre": "Vaso", "txt": "El vaso oficial: bono de piscina, toro del Carmen, carnet de la Comisión y agenda del verano. Ábrelo y gíralo.", "img": "/img/merch/vaso.webp", "alt": "Vaso translúcido de La Jarana con el diseño 360° en cian", "tipo": "vaso3d" },
+    {
+      "id": "pegatinas", "nombre": "Pegatinas", "txt": "Make Rubielos Great Again en formato pegable. Se pegan solas (casi).",
+      "versiones": [
+        { "id": "v1", "nombre": "V1", "img": "/img/merch/pegatina.webp", "alt": "Pegatina troquelada Make Rubielos Great Again" },
+        { "id": "v2", "nombre": "V2", "img": null, "proximamente": true }
+      ]
+    }
+  ],
+  "proximamente": [
+    { "id": "camiseta", "nombre": "Camiseta" },
+    { "id": "panuelo", "nombre": "Pañuelo" }
+  ]
+}

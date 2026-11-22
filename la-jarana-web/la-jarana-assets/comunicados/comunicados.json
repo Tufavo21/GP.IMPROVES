@@ -1,0 +1,341 @@
+{
+ "guia_estilo": {
+  "voz": "Institucional y solemne sobre asuntos triviales (aperitivo, vasos, bingo, piscina). Humor seco: nunca guiña el ojo, todo se dice muy en serio.",
+  "aperturas": [
+   "La Jarana, grupo independiente y soberano, viene a publicar y publica el siguiente comunicado, abierto a todo aquel, en el que expresa:",
+   "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "Desde La Jarana, consideramos inaceptable e incomprensible...",
+   "La Jarana, en el legítimo derecho que se ha otorgado a ella misma de disponer cuanto le convenga..."
+  ],
+  "cierres": [
+   "Rogamos acepten la expresión de nuestros más distinguidos sentimientos,",
+   "Sinceramente suyos,",
+   "Fdo."
+  ],
+  "firma": [
+   "CEO of Gúdar-Javalambre",
+   "Make Rubielos Great Again"
+  ],
+  "tics": [
+   "Que… (cada punto)",
+   "D.M / DM (Dios Mediante / por mensaje directo)",
+   "-a modo enunciativo y no limitativo-",
+   "y que no lo recomendamos ni a nuestro peor enemigo (asides entre guiones)",
+   "no se hace responsable de las consecuencias legales, civiles o penales",
+   "grupo independiente y soberano",
+   "deliciosa/delicioso (velada, tarde, desarrollo)",
+   "sanciones desproporcionadas (pasado por las armas en la plaza)",
+   "aclarar solemnemente lo absurdo",
+   "enumerar con precisión cantidades de bebida consumida",
+   "reclamaciones formales a empresas/Comisión/Ayuntamiento",
+   "agradecer a Dios y a colaboradores por orden",
+   "peñas amigas (Kastañazo, La Penúltima, Los Colgaos, El Xity)"
+  ],
+  "temas": [
+   "agradecimientos",
+   "anuncios de eventos (tardeo, bingo, vino español)",
+   "quejas formales (horario piscina)",
+   "desmentidos",
+   "nombramientos",
+   "reglamento de la peña",
+   "justificantes",
+   "dirigirse a la Comisión de Fiestas o al Ayuntamiento"
+  ],
+  "evitar": "Insultos reales, vulgaridades (las hay en 2 originales, NO imitar), política partidista, nombres y apellidos de personas reales: usar peñas, motes inofensivos o [PERSONA]. Los originales citan a personas reales; aquí van anonimizadas a propósito."
+ },
+ "comunicados": [
+  {
+   "id": "2024-07-peña-inauguracion",
+   "fecha": "julio 2024",
+   "formato": "invitacion",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, ha tenido a bien invitar a",
+   "puntos": [
+    "**La Penúltima** a la inauguración de su peña sita en C/Sangre de Cristo, nº6, Rubielos de Mora, que se producirá Dios Mediante el día **30 de julio de 2024 a las 20 horas**"
+   ],
+   "cierre": "Fdo. La Jarana",
+   "motivo": "Inauguración de La Penúltima",
+   "publicar": false
+  },
+  {
+   "id": "2024-07-nombramiento",
+   "fecha": "julio 2024",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, en el legítimo derecho que se ha otorgado a ella misma de disponer cuanto le convenga, y ante la inacción y pasividad del Excmo. Ayuntamiento de Rubielos de Mora, ha tenido a bien nombrar a",
+   "puntos": [
+    "**[PERSONA]**, hijo predilecto de la villa de Rubielos de Mora, reconociéndole cuantos derechos y prerrogativas le corresponden por razón del cargo."
+   ],
+   "cierre": "Fdo. La Jarana",
+   "motivo": "Nombramiento de DJ hijo predilecto",
+   "publicar": false
+  },
+  {
+   "id": "2024-08-anarquia",
+   "fecha": "agosto 2024",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, en el legítimo derecho que se ha otorgado a ella misma de disponer cuanto le convenga, ha tenido a bien, ante el periodo de Fiestas Patronales que se aproxima, disponer",
+   "puntos": [
+    "Artículo 1: Implantación de la anarquía en Rubielos de Mora, dando por disuelto el Excmo. Ayuntamiento, revocada toda autoridad que el Señor Alcalde Presidente del municipio ostente; así como la que Tenientes de Alcalde y resto de concejales pudieran tener. La figura del Juez de Paz queda extinguida.",
+    "Derogación de todas las leyes, decretos, reglamentos y ordenanzas, ya sean de ámbito estatal o autonómico, presentes o futuras.",
+    "Revocado todo poder que la Guardia Civil y otras Fuerzas y Cuerpos de Seguridad del Estado pudieran tener.",
+    "Artículo 2: Las disposiciones del artículo anterior tendrán efectos exclusivamente en el término municipal de Rubielos de Mora durante el periodo de Fiestas Patronales de 2024.",
+    "Artículo 3: En el interior de la Peña de la Jarana regirá la voluntad de sus miembros."
+   ],
+   "cierre": "Fdo. La Jarana",
+   "nota": "Estilo articulado tipo BOE; versión gótica para la portada.",
+   "motivo": "Implantación de la anarquía en fiestas",
+   "publicar": false
+  },
+  {
+   "id": "2024-08-reglamento-peña",
+   "fecha": "agosto 2024",
+   "emisor": "La Jarana",
+   "formato": "reglamento",
+   "apertura": "",
+   "puntos": [
+    "Queda **prohibido fumar** en el interior de la Peña.",
+    "Queda totalmente **permitido beber y comer** dentro de la Peña.",
+    "La Peña **será limpiada** después de cada día o fin de semana de uso.",
+    "**Se dará alcohol** a todo aquel que lo necesite y que no disponga de él; ya sea miembro de La Jarana o no, sin importar su edad, raza, sexo, ideología o religión.",
+    "La **autoridad** de los miembros de la Jarana es incuestionable.",
+    "Las **llaves del candado** las tendrán los nietos de las propietarias del local.",
+    "Queda prohibido pintar las paredes. Esto no es El Xity.",
+    "La Jarana es una peña abierta a todo el mundo. Sin perjuicio de esto, se reserva el derecho de **admisión**."
+   ],
+   "cierre": "",
+   "motivo": "Reglamento de la peña",
+   "publicar": false
+  },
+  {
+   "id": "2024-donacion-pajar",
+   "fecha": "2024",
+   "emisor": "La Jarana",
+   "formato": "agradecimiento",
+   "apertura": "La Jarana, grupo independiente y soberano, quiere agradecer a",
+   "puntos": [
+    "**[FAMILIA PROPIETARIA]** la donación de este pajar, que será usado como peña"
+   ],
+   "cierre": "Fdo. La Jarana",
+   "motivo": "Agradecimiento por la donación del pajar",
+   "publicar": false
+  },
+  {
+   "id": "2024-chisme-absurdo",
+   "fecha": "2024",
+   "emisor": "La Jarana",
+   "apertura": "Desde La Jarana, queremos comunicar un hecho de suma importancia, del que tuvimos conocimiento en la deliciosa velada de ayer.",
+   "puntos": [
+    "[PERSONA A] no es padre de [PERSONA B].",
+    "Entendemos que no es necesario aclararlo, pero aprovechando este comunicado informamos, por si alguien tenía alguna duda, que [PERSONA A] tampoco es padre de [PERSONA C]."
+   ],
+   "cierre": "Fdo. La Jarana",
+   "nota": "Humor: aclarar solemnemente algo absurdo que nadie preguntó.",
+   "motivo": "Aclaración de paternidad",
+   "publicar": false
+  },
+  {
+   "id": "2024-08-piscina",
+   "fecha": "agosto 2024",
+   "emisor": "La Jarana",
+   "apertura": "Desde La Jarana, consideramos inaceptable e incomprensible el cambio unilateral realizado en el horario de la piscina que supone una alteración inaceptable del horario del aperitivo; con el perjuicio que ello supone.",
+   "puntos": [
+    "En virtud de todo lo anterior, con absoluta solemnidad y aun sabiendo que nos van a hacer ni caso, venimos a pedir a los responsables de tal decisión que reconsideren su parecer, volviendo al horario anterior; que, por otro lado, es el que viene habiendo desde tiempos inmemoriales."
+   ],
+   "cierre": "Fdo. La Jarana",
+   "nota": "Queja formal por una trivialidad (el aperitivo).",
+   "motivo": "Horario de la piscina",
+   "publicar": false
+  },
+  {
+   "id": "2024-12-video",
+   "fecha": "diciembre 2024",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, con absoluto orgullo y con la máxima solemnidad posible anuncia a todos aquellos que la presente vieren y entendieren que es intención de este grupo producir un video de este magnífico 2024.",
+   "puntos": [
+    "Instamos a esta comunidad a facilitar por el medio que estimen pertinente (DM) todos aquellos videos que consideren interesantes para el montaje del mencionado video.",
+    "Como cuestión logística, rogamos que todos los materiales sean en formato vertical.",
+    "Aprovechamos este mensaje para felicitar la Navidad a todos los rubielanos."
+   ],
+   "cierre": "Sinceramente suyos, La Jarana",
+   "motivo": "Vídeo resumen de 2024 y Navidad",
+   "publicar": false
+  },
+  {
+   "id": "2025-08-olba",
+   "fecha": "agosto 2025",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, viene a publicar el siguiente comunicado, abierto a todo aquel, pero cuyo principal destinatario es la Comisión de Fiestas de Rubielos de Mora presente y futuras:",
+   "puntos": [
+    "Como contexto, en la tradicional ruta estival de municipio en municipio, esta peña visitó ayer las fiestas patronales de Olba, que se vienen celebrando DM del 13 al 20 de agosto.",
+    "La noche fue amenizada por el grupo/orquesta «Angangas». Fue, simplemente, una velada deliciosa. Opinión mayoritaria de los rubielanos presentes en el municipio vecino. Así les hicimos saber nuestro parecer, pidiéndoles que vengan a Rubielos.",
+    "Además, nos llegó información de que varios de los integrantes de dicho grupo son del propio municipio de Olba. Por tanto, son un grupo acorde al Slow city, tan arraigado en Rubielos, así como otras excentricidades woke.",
+    "Lo que se comunica a los efectos de que se entablen las conversaciones oportunas para su contratación; desconociendo este grupo términos y condiciones del mencionado grupo -no lo podemos hacer todo-.",
+    "Como corolario, podemos afirmar que este grupo, La Jarana, se erige en un nuevo rol, puente de comunicación entre Comisión y artistas."
+   ],
+   "cierre": "Sinceramente suyos, La Jarana",
+   "motivo": "Fiestas de Olba y fichaje de orquesta",
+   "publicar": false
+  },
+  {
+   "id": "2025-08-programa",
+   "fecha": "agosto 2025",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, viene a publicar y publica el siguiente comunicado, abierto a todo aquel, pero en especial dirigido a la Comisión de Fiestas de Rubielos de Mora para el año 2025 en el que expresa y, respetuosamente, ruega:",
+   "puntos": [
+    "Que en aras de desarrollar múltiples actividades por parte de nuestra peña en las fiestas patronales del 2025 y con el ánimo de no producir ningún perjuicio o desajuste al programa oficial de fiestas; desea nuestro grupo conocer, si es posible, el programa de fiestas para este año."
+   ],
+   "cierre": "Lo que se publica para conocimiento general al efecto de entender por notificada de esta solicitud a la Comisión de Fiestas de Rubielos de Mora, seguidora de esta cuenta.",
+   "motivo": "Solicitud del programa de fiestas",
+   "publicar": true
+  },
+  {
+   "id": "2025-08-bingo",
+   "fecha": "30 de agosto 2025",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, viene a publicar y publica el siguiente comunicado, abierto a todo aquel, en el que expresa:",
+   "puntos": [
+    "Que, a petición de **La Penúltima**, se solicita que se comunique la siguiente información:",
+    "A. Que ha quedado convocado para hoy, 30 de agosto, un vino español en la peña citada, sita en las inmediaciones de la plaza de toros.",
+    "B. Que, a continuación, ha quedado convocado un bingo clandestino, siendo el bote el total del importe recaudado.",
+    "C. Que se conmina a que todos los participantes traigan su propio vaso.",
+    "D. **Que esperan con los brazos abiertos y una sonrisa a todo aquel que transite esos lares.**",
+    "Que La Jarana no se hace responsable de las consecuencias legales, civiles o penales, que pudieran derivarse de la anterior información transmitida."
+   ],
+   "cierre": "Sinceramente suyos, La Jarana",
+   "motivo": "Vino español y bingo clandestino",
+   "publicar": true
+  },
+  {
+   "id": "2025-09-haimas",
+   "fecha": "septiembre 2025",
+   "emisor": "La Jarana y la peña el Kastañazo",
+   "apertura": "La Jarana, grupo independiente y soberano, viene a publicar y publica el siguiente comunicado, abierto a todo aquel, en el que expresa, conjuntamente con la peña el Kastañazo:",
+   "puntos": [
+    "Que ambas peñas han conocido diferentes acusaciones vertidas contra estas de haber sido nosotros los perpetradores de los robos que sufrieron las Haimas durante el Medieval del 2025.",
+    "Que ante acusaciones de semejante calibre como las mencionadas, ambos grupos vienen a desmentir tajantemente las mismas.",
+    "Que, tal es la seguridad con la que se hace la afirmación anterior, que este grupo invita a todas aquellas personas que lo deseen y no crean el presente comunicado a visitar nuestra peña para constar la veracidad de lo antedicho.",
+    "Y que, en relación con el punto anterior, todo el inmovilizado material presente en nuestra peña vienen estando desde el año pasado; siendo esto perfectamente probable.",
+    "Que este grupo no vacila ni vacilará en defender el buen nombre de esta peña y el honor de todos sus integrantes.",
+    "Que este grupo aprovecha para felicitar las fiestas a todo el pueblo de Rubielos de Mora."
+   ],
+   "cierre": "Sinceramente suyos, La Jarana",
+   "nota": "Comunicado conjunto con otra peña: desmentido solemne de una acusación.",
+   "motivo": "Desmentido de los robos de las Haimas",
+   "publicar": true
+  },
+  {
+   "id": "2025-10-agradecimientos",
+   "fecha": "octubre 2025",
+   "emisor": "La Jarana",
+   "apertura": "La Jarana, grupo independiente y soberano, viene a publicar y publica el siguiente comunicado, abierto a todo aquel, en el que expresa:",
+   "puntos": [
+    "Que agradece a todas las personas que nos acompañaron en la tarde de ayer y que nos dejaron sin existencias (aves carroñeras)",
+    "Que agradece a DJ Chisco su compromiso para con el desarrollo del evento.",
+    "Que agradece a Los Colgaos, íntimos colaboradores y nuestro mayor aliado logístico y comercial, la colaboración brindada en todos los ámbitos.",
+    "Que agradece al Kastañazo la ayuda logística suministrada, derivada de las relaciones de amistad y colaboración que ambas peñas vienen desarrollando desde tiempos antiguos.",
+    "Que, derivado del rotundo éxito del evento, ya se viene trabajando en la celebración del Tardeo de La Jarana 2026, habiendo aprendido de los errores del evento de este año y tratando de mejorar diferentes aspectos, tales como -a modo enunciativo y no limitativo-: A. Sonido B. Luz C. Alcohol D. Promoción, desarrollo y duración del bingo. E. Promoción y publicidad F. Colaboración con otras peñas"
+   ],
+   "cierre": "Sinceramente suyos, La Jarana",
+   "motivo": "Agradecimientos del III Tardeo",
+   "publicar": true
+  },
+  {
+   "id": "2026-vasos",
+   "fecha": "agosto 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que, unilateralmente, ha decidido producir 200 vasos personalizados reutilizables.",
+    "Que dichos vasos revisten las mismas características morfológicas y volumétricas que aquellos que son suministrados por la Comisión de este pueblo y también por su homóloga de otros municipios limítrofes.",
+    "Que, por cuanto antecede, entendemos -y disponemos- que su uso es perfectamente válido desde el día de hoy en cualquier evento que se realice en Gúdar-Javalambre.",
+    "Que queda a discreción de cualquier miembro de La Jarana el reparto, como regalo, obsequio o cualquier otro concepto que considere, de aquellos vasos que, conforme se ha dispuesto internamente, le son de su propiedad."
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "motivo": "200 vasos personalizados",
+   "publicar": true
+  },
+  {
+   "id": "2026-no-reconoce",
+   "fecha": "agosto 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que no reconoce, ni reconocerá, la autoridad del alcalde, [ALCALDE], en tanto no construya el Parking subterráneo que prometió en 1987 debajo del polideportivo.",
+    "Que no reconoce, ni reconocerá, la autoridad del alcalde, [ALCALDE], en tanto no otorgue a [PERSONA] el usufructo vitalicio de la piscina municipal.",
+    "Que no reconoce, ni reconocerá, la autoridad del alcalde, [ALCALDE], en tanto no declare festivo local la fiesta de la Black & White.",
+    "Que no reconoce, ni reconocerá, la autoridad del alcalde, [ALCALDE], en tanto no incluya en el programa oficial de las fiestas patronales el tardeo de La Jarana"
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "nota": "Estructura repetitiva con la misma fórmula en cada punto.",
+   "motivo": "No reconocimiento de la autoridad",
+   "publicar": false
+  },
+  {
+   "id": "2026-09-tardeo-anuncio",
+   "fecha": "8 de septiembre 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que ha decidido organizar por tercer año consecutivo el tradicional **tardeo** durante las Fiestas Patronales.",
+    "Que, a día de hoy, este grupo está **organizando** el mismo y que, por tanto, será anunciado DM próximamente.",
+    "Que se agradece a toda persona local o extranjera, así como a otras peñas, cualquier **colaboración** que quiera prestar para el correcto y delicioso desarrollo del evento.",
+    "Que, por supuesto, queda **todo el mundo invitado** a disfrutar de una velada memorable.",
+    "Que la Peña se reserva el derecho a cancelar el evento en caso de que se considere inviable su desarrollo"
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "motivo": "Anuncio del III Tardeo",
+   "publicar": true
+  },
+  {
+   "id": "2026-09-presupuesto",
+   "fecha": "9 de septiembre 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que ha sido aprobado el presupuesto para las Fiestas Patronales 2026.",
+    "Que quedan todos convidados a nuestra peña durante el desarrollo de estas, donde serán gustosamente invitados D.M a un Vino Español.",
+    "Que se agradece toda colaboración durante el desarrollo del tardeo."
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "motivo": "Presupuesto de Fiestas 2026",
+   "publicar": true
+  },
+  {
+   "id": "2026-09-justificante",
+   "fecha": "11 de septiembre 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que justifica la ausencia en el trabajo de [PERSONA] durante la tarde del viernes 11 de septiembre de 2026.",
+    "Que queda exonerado de cualquier consecuencia, ya sea económica o social, por el incumplimiento de las obligaciones que mantiene para con su puesto de trabajo.",
+    "Que cualquiera que incumpla lo antedicho será pasado por las armas en la Plaza del Marqués de Tosos."
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "nota": "Humor: exageración desproporcionada de la sanción.",
+   "motivo": "Justificante de ausencia",
+   "publicar": false
+  },
+  {
+   "id": "2026-09-14-tardeo-gracias",
+   "fecha": "14 de septiembre 2026",
+   "emisor": "La Jarana",
+   "formato": "oficial",
+   "apertura": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+   "puntos": [
+    "Que agradece la asistencia a todas las personas que nos acompañaron durante la tarde del sábado.",
+    "Que agradece con mayor fuerza si cabe a las siguientes personas: A Dios. A DJ Chisco por su por su trabajo a los mandos de la música. Al Mago Mel por la donación desinteresada del altavoz que hizo posible que pudiéramos bailar y beber bajo el sol. A Los Colgaos, íntimo y principal colaborador logístico... A La Penúltima por la preparación y logística del Bingo. A El Xity / El Vicio por la donación de su altavoz. A Javier Baleriola, compañero, por la donación e instalación de los focos. A todo el mundo que, con su colaboración, hizo posible una tarde deliciosa (pidiendo humildes disculpas si no se han visto nombrados explícitamente)",
+    "Que La Jarana ha aprobado y convocado (D.M): **El IV Tardeo de la Jarana para las Fiestas Patronales de 2027.**",
+    "Que se ajustará para el IV Tardeo la adquisición de bebidas, puesto que —aproximadamente— se consumieron: más de 100 latas de cerveza de toda condición, incluida cerveza con limón —y ni tan siquiera estaba Paco Bolos—; 3/4 botellas de sangría; 3/4 de ginebra; 2 de ron; 2 de vino; 1 de Tequifresi; 3 de Limoncello; 3 de Peche (uno de ellos marca Larios, que no lo recomendamos ni a nuestro peor enemigo).",
+    "Que aprovechamos para subrayar que durante el fin de semana La Jarana ha repartido más de 350 pegatinas, teniendo a disposición del Alcalde-Presidente las que considere necesarias, y que vamos a proceder a reclamar la devolución del importe abonado por los vasos de la Peña a la empresa 360 Imprimir por su resultado claramente defectuoso e insatisfactorio."
+   ],
+   "cierre": "Rogamos acepten la expresión de nuestros más distinguidos sentimientos, La Jarana",
+   "motivo": "Agradecimientos y convocatoria del IV Tardeo",
+   "publicar": true
+  }
+ ]
+}

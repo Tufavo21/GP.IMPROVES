@@ -1,14 +1,16 @@
 // Dibuja el comunicado en un canvas para descargarlo (story 1080×1920 o A4 a 150 ppp 1240×1754)
 // con la MISMA plantilla que la hoja de la web: logo y "La Jarana / Rubielos de Mora", titular en
 // mayúsculas negrita con capital de 3 líneas, puntos y subpuntos numerados con negrita cursiva,
-// sello oficial abajo a la derecha (multiply, girado) y pie a tres columnas.
+// y pie FIJO de los comunicados generados: sello oficial pequeño abajo a la derecha (multiply, girado),
+// "MAKE RUBIELOS GREAT AGAIN" en Mencken y "Comunicado creado por La Jarana".
 // Si el texto no cabe, reduce la letra hasta que cabe: nada se sale del marco.
-import { ESLOGAN, FIRMA, PAGINA, PROPORCIONADO, tramos } from '../content/comunicados.js';
+import { ESLOGAN, CREADO, tramos } from '../content/comunicados.js';
 
 export const FORMATOS = { story: { w: 1080, h: 1920, nombre: 'story' }, a4: { w: 1240, h: 1754, nombre: 'a4' } };
 const INK = '#111111', SKY = '#74ace5';
 const SERIF = 'Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Noto Serif", "Times New Roman", serif';
 const SANS = '"Inter Variable", Inter, system-ui, sans-serif';
+const DISPLAY = '"Mencken Std Head Narrow", "Instrument Serif", "Times New Roman", serif';
 const STAMP_DEG = -8;
 
 const load = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
@@ -65,7 +67,7 @@ function pintaLinea(g, line, x, y, font, put, ancho = 0) {
 }
 
 // Pinta (o mide, con dry) el cuerpo desde y0. em = tamaño base de letra. Devuelve { y, sello }.
-function cuerpo(g, c, { x0, inner, y0, em, dry, selloSize }) {
+function cuerpo(g, c, { x0, inner, y0, em, dry }) {
   const put = (t, x, y) => { if (!dry) g.fillText(t, x, y); };
   g.fillStyle = INK; g.textBaseline = 'alphabetic';
   let y = y0;
@@ -92,18 +94,9 @@ function cuerpo(g, c, { x0, inner, y0, em, dry, selloSize }) {
   // Puntos
   const lh = em * 1.42, ind = em * 2.45;
   const pf = (b) => fSerif(em, b);
-  let sello = null;
   c.puntos.forEach((p, i) => {
     const ultimo = i === c.puntos.length - 1;
-    const yStart = y;
-    if (ultimo) sello = { x: x0 + inner - selloSize + em * 0.2, y: yStart + em * 0.3, s: selloSize };
-    // ancho de línea según si esa línea cae junto al sello
-    const anchoBase = (indent) => (n, yTop) => {
-      const full = inner - indent;
-      if (!sello) return full;
-      const top = yTop + n * lh, bot = top + lh;
-      return bot > sello.y && top < sello.y + sello.s ? full - selloSize - em * 0.5 : full;
-    };
+    const anchoBase = (indent) => () => inner - indent;
     g.font = pf(false); put(`${i + 1}.`, x0, y + lh * 0.78);
     const lines = enLineas(g, palabras(p.texto, p.negrita), (n) => anchoBase(ind)(n, y), pf);
     lines.forEach((l) => { pintaLinea(g, l, x0 + ind, y + lh * 0.78, pf, put); y += lh; });
@@ -119,12 +112,15 @@ function cuerpo(g, c, { x0, inner, y0, em, dry, selloSize }) {
       const dl = enLineas(g, palabras(p.destacado, []), dw, df);
       dl.forEach((l, n) => { const w = dw(n); const lw = anchoLinea(g, l, df); pintaLinea(g, l, x0 + ind + (w - lw) / 2, y + dlh * 0.78, df, put); y += dlh; });
     }
-    if (ultimo) y = Math.max(y, sello.y + sello.s);
-    else y += em * 1.15;
+    if (!ultimo) y += em * 1.15;
   });
-  // sin puntos: el sello va igualmente abajo a la derecha
-  if (!sello) { sello = { x: x0 + inner - selloSize, y, s: selloSize }; y += selloSize; }
-  return { y, sello };
+  // Cierre (cursiva)
+  if (c.cierre) {
+    y += em * 1.2;
+    const cf = (_b) => `italic 400 ${em}px ${SERIF}`;
+    enLineas(g, palabras(c.cierre, []), () => inner, cf).forEach((l) => { pintaLinea(g, l, x0, y + lh * 0.78, cf, put); y += lh; });
+  }
+  return { y };
 }
 
 export async function dibujaComunicado(c, formato = 'story') {
@@ -140,11 +136,14 @@ export async function dibujaComunicado(c, formato = 'story') {
   g.fillStyle = '#fff'; g.fillRect(px, py, pw, ph); g.restore();
   const pad = Math.round(pw * 0.075), x0 = px + pad, inner = pw - pad * 2;
 
-  // Pie fijo abajo (tres columnas + "Comunicado proporcionado por La Jarana")
+  // Pie FIJO (no editable): sello pequeño abajo a la derecha, eslogan en Mencken y "Comunicado creado por La Jarana".
   const base = pw / 720 * 17.5;
-  const pieF = base * 0.78, pieY = py + ph - pad * 0.55;
-  const propY = pieY, pieRowY = propY - pieF * 2.4;
-  const limite = pieRowY - pieF * 2.2;
+  const selloS = Math.round(pw * 0.17);
+  const creadoF = base * 0.8, esloganF = base * 1.9;
+  const creadoY = py + ph - pad * 0.6;
+  const esloganY = creadoY - creadoF * 1.9;
+  const selloY = esloganY - esloganF * 0.9 - selloS;
+  const limite = selloY - base * 0.6;
 
   const cabecera = (em, dry) => {
     let y = py + pad;
@@ -158,35 +157,32 @@ export async function dibujaComunicado(c, formato = 'story') {
     y += lh + em;
     g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = fSerif(em * 1.22, false);
     const tl = em * 1.22 * 1.32;
-    if (!dry) { g.fillText('La Jarana', px + pw / 2, y + tl * 0.8); g.fillText('Rubielos de Mora', px + pw / 2, y + tl * 1.8); }
+    if (!dry) { g.fillText(c.emisor || 'La Jarana', px + pw / 2, y + tl * 0.8, inner); g.fillText('Rubielos de Mora', px + pw / 2, y + tl * 1.8); }
     g.textAlign = 'left';
     return y + tl * 2 + em * 1.7;
   };
 
-  let k = 1, em, selloSize, res;
+  await document.fonts?.load(`40px ${DISPLAY}`).catch(() => {});
+  let k = 1, em, res;
   for (;;) {
-    em = base * k; selloSize = Math.min(inner * 0.25, em * 9.8);
-    res = cuerpo(g, c, { x0, inner, y0: cabecera(em, true), em, dry: true, selloSize });
+    em = base * k;
+    res = cuerpo(g, c, { x0, inner, y0: cabecera(em, true), em, dry: true });
     if (res.y <= limite || k <= 0.4) break;
     k -= 0.03;
   }
   const y0 = cabecera(em, false);
-  res = cuerpo(g, c, { x0, inner, y0, em, dry: false, selloSize });
-  // Sello oficial: girado y estampado (multiply), sin recolorear.
-  const s = res.sello;
-  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.95;
-  g.translate(s.x + s.s / 2, s.y + s.s / 2); g.rotate((STAMP_DEG * Math.PI) / 180);
-  g.drawImage(selloImg, -s.s / 2, -s.s / 2, s.s, s.s); g.restore();
+  cuerpo(g, c, { x0, inner, y0, em, dry: false });
 
-  // Pie
-  g.fillStyle = INK; g.textBaseline = 'alphabetic'; g.font = fSerif(pieF, false);
-  const col = inner / 3;
-  g.textAlign = 'left'; g.fillText(ESLOGAN, x0, pieRowY, col - pieF);
-  g.textAlign = 'center'; g.fillText(PAGINA, x0 + inner / 2, pieRowY, col - pieF);
-  g.textAlign = 'right'; g.fillText(FIRMA, x0 + inner, pieRowY, col - pieF);
-  g.fillStyle = 'rgba(17,17,17,.15)'; g.fillRect(x0, pieRowY + pieF * 0.9, inner, Math.max(1, pieF * 0.06));
-  g.fillStyle = INK; g.textAlign = 'center'; g.font = `600 ${pieF * 0.92}px ${SANS}`;
-  g.fillText(PROPORCIONADO, x0 + inner / 2, propY, inner);
+  // Sello oficial: pequeño, abajo a la derecha, girado y estampado (multiply), sin recolorear.
+  const sx = x0 + inner - selloS;
+  g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.95;
+  g.translate(sx + selloS / 2, selloY + selloS / 2); g.rotate((STAMP_DEG * Math.PI) / 180);
+  g.drawImage(selloImg, -selloS / 2, -selloS / 2, selloS, selloS); g.restore();
+  // Eslogan y línea de autoría
+  g.fillStyle = 'rgba(17,17,17,.15)'; g.fillRect(x0, esloganY - esloganF * 1.05, inner, Math.max(1, base * 0.06));
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = `400 ${esloganF}px ${DISPLAY}`; g.fillText(ESLOGAN.toUpperCase(), x0 + inner / 2, esloganY, inner);
+  g.font = `600 ${creadoF}px ${SANS}`; g.fillText(CREADO, x0 + inner / 2, creadoY, inner);
   g.textAlign = 'left';
   return cv;
 }
