@@ -4,6 +4,7 @@ import { getWorkshop, listWorkshops } from './auth.js';
 import { queueSummary } from './mail.js';
 import { localDay, localHour, stats } from './report.js';
 import { formatPlate } from '../shared/plates.js';
+import { STATE_LABEL } from '../shared/rules.js';
 
 export function summaryText(wid, now = new Date()) {
   const w = getWorkshop(wid);
@@ -13,9 +14,9 @@ export function summaryText(wid, now = new Date()) {
     `Resumen de hoy en ${w.name}`, '',
     `Coches que han entrado: ${s.today.received}`,
     `Coches finalizados: ${s.today.finished}`,
-    `Siguen en el taller: ${s.pending} (${s.inProgress} en curso)`,
+    `Siguen en el taller: ${s.pending} (${s.inProgress} en curso${s.waiting ? `, ${s.waiting} en espera` : ''})`,
   ];
-  if (open.length) { lines.push('', 'Pendientes:'); for (const v of open.slice(0, 30)) lines.push(`- ${formatPlate(v.plate)} · ${v.state === 'in_progress' ? 'en curso' : 'en el taller'}`); }
+  if (open.length) { lines.push('', 'Pendientes:'); for (const v of open.slice(0, 30)) lines.push(`- ${formatPlate(v.plate)} · ${(STATE_LABEL[v.state] || 'en el taller').toLowerCase()}`); }
   if (s.avgTotalMin !== null) lines.push('', `Tiempo medio en el taller (histórico): ${s.avgTotalMin} min`);
   return { subject: `Resumen del día · ${w.name}`, body: lines.join('\n') };
 }

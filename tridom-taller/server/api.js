@@ -8,6 +8,7 @@ import {
   regenerateKey, renameWorkshop, setStatus,
 } from './auth.js';
 import { arriveAppointment, dismissAppointment, listAppointments, submitBooking } from './appointments.js';
+import { availability, scheduleCfg } from './schedule.js';
 import { applyWebhookEvent, readTrackToken, readUnsubToken, recentMail, sendTest, unsubscribe, verifyWebhook } from './mail.js';
 import { periodStats, stats } from './report.js';
 import { exportXlsx, serviceAccountEmail, sheetsConfigured, syncSheet } from './sheets.js';
@@ -68,6 +69,7 @@ function ownerSettings(wid) {
   const s = getSettings(workshopDb(wid));
   return {
     phone: s.phone || '', hours: s.hours || '', replyTo: s.replyTo || '', ownerEmail: s.ownerEmail || '', summaryOn: !!s.summaryOn, summaryHour: s.summaryHour ?? 19,
+    ...(({ slotsOn, slotMinutes, slotCapacity, maxDaysAhead, minLeadMinutes, schedule, closedDates }) => ({ slotsOn, slotMinutes, slotCapacity, maxDaysAhead, minLeadMinutes, schedule, closedDates }))(scheduleCfg(s)),
     weeklyOn: s.weeklyOn ?? WEEKLY_DEFAULTS.weeklyOn, weeklyDay: s.weeklyDay ?? WEEKLY_DEFAULTS.weeklyDay, weeklyHour: s.weeklyHour ?? WEEKLY_DEFAULTS.weeklyHour, staleDays: s.staleDays ?? WEEKLY_DEFAULTS.staleDays,
     bookingUrl: `${CITAS_URL}/?taller=${wid}`,
     sheetId: s.sheetId || '', sheetStatus: s.sheetStatus || (s.sheetId ? 'pending' : 'off'), sheetSyncedAt: s.sheetSyncedAt || null, sheetError: s.sheetError || '',
@@ -139,14 +141,15 @@ async function shop(req, res, session, path, method, body) {
   if (method === 'GET') {
     if (path === '/session') return send(res, 200, { ok: true, role: session.r, workshop: { name: session.workshopName }, undoSeconds: Number(process.env.UNDO_SECONDS) || 10 });
     if (path === '/visits') return send(res, 200, { ok: true, visits: listVisits(wid) });
-    if (path === '/appointments') return send(res, 200, { ok: true, appointments: listAppointments(wid) });
+    if (path === '/appointments') return send(res, 200, { ok: true, ...listAppointments(wid) });
     if (path === '/lookup') return send(res, 200, { ok: true, ...lookup(wid, new URL(req.url, 'http://x').searchParams.get('q')) });
     const ph = /^\/visits\/([0-9a-f-]{36})\/photo$/.exec(path);
     if (ph) { const f = photoPath(wid, ph[1]); if (!f) return send(res, 404, { ok: false }); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=600' }); return res.end(readFileSync(f)); }
-    if (!owner) return send(res, 403, { ok: false, error: 'owner_only' });
+    // Resumen de coches, tiempos y registro de envíos: los ve todo el equipo (el correo del cliente sale tapado).
     if (path === '/owner/stats') return send(res, 200, { ok: true, ...stats(wid) });
-    if (path === '/owner/period') return send(res, 200, { ok: true, ...periodStats(wid, new URL(req.url, 'http://x').searchParams.get('p')) });
     if (path === '/owner/mail') return send(res, 200, { ok: true, mail: recentMail(wid).map((m) => ({ ...m, toEmail: maskEmail(m.toEmail) })), provider: MAIL.provider });
+    if (path === '/owner/period') return send(res, 200, { ok: true, ...periodStats(wid, new URL(req.url, 'http://x').searchParams.get('p')) });
+    if (!owner) return send(res, 403, { ok: false, error: 'owner_only' });
     if (path === '/owner/settings') return send(res, 200, { ok: true, settings: ownerSettings(wid), service: { configured: sheetsConfigured(), email: serviceAccountEmail() }, mailProvider: MAIL.provider });
     if (path === '/owner/summary-preview') return send(res, 200, { ok: true, ...summaryText(wid) });
     if (path === '/owner/weekly-preview') { const { subject, body: text } = weeklyText(wid); return send(res, 200, { ok: true, subject, body: text }); }
@@ -176,7 +179,7 @@ async function shop(req, res, session, path, method, body) {
     const patch = {};
     for (const k of ['phone', 'hours']) if (body[k] !== undefined) patch[k] = cleanText(body[k], 120);
     for (const k of ['replyTo', 'ownerEmail']) if (body[k] !== undefined) patch[k] = body[k] === '' ? '' : normEmail(body[k]);
-    for (const k of ['summaryOn', 'summaryHour', 'weeklyOn', 'weeklyDay', 'weeklyHour', 'staleDays', 'sheetId', 'templates']) if (body[k] !== undefined) patch[k] = body[k];
+    for (const k of ['summaryOn', 'summaryHour', 'weeklyOn', 'weeklyDay', 'weeklyHour', 'staleDays', 'slotsOn', 'slotMinutes', 'slotCapacity', 'maxDaysAhead', 'minLeadMinutes', 'schedule', 'closedDates', 'sheetId', 'templates']) if (body[k] !== undefined) patch[k] = body[k];
     setSettings(workshopDb(wid), patch);
     return send(res, 200, { ok: true, settings: ownerSettings(wid) });
   }
@@ -214,11 +217,16 @@ export async function handleApi(req, res) {
     if (path.startsWith('/public/booking/')) {
       const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'X-Robots-Tag': 'noindex' };
       if (method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
-      const wid = path.slice('/public/booking/'.length);
+      const [wid, sub] = path.slice('/public/booking/'.length).split('/');
       const w = /^[a-z0-9]{6,32}$/.test(wid) ? getWorkshop(wid) : null;
       if (!w || w.status !== 'active') return send(res, 404, { ok: false }, cors);
-      if (method === 'GET') { const s = getSettings(workshopDb(wid)); return send(res, 200, { ok: true, workshop: w.name, phone: s.phone || '', hours: s.hours || '' }, cors); }
-      if (method === 'POST') {
+      if (method === 'GET' && sub === 'slots') {
+        if (!limits.publicIp.hit(clientIp(req)).ok) return send(res, 429, { ok: false, error: 'rate_limited' }, cors);
+        const q = new URL(req.url, 'http://x').searchParams;
+        return send(res, 200, { ok: true, ...availability(wid, q.get('from'), q.get('days')) }, cors);
+      }
+      if (method === 'GET' && !sub) { const s = getSettings(workshopDb(wid)); const cfg = scheduleCfg(s); return send(res, 200, { ok: true, workshop: w.name, phone: s.phone || '', hours: s.hours || '', slotsOn: cfg.slotsOn, slotMinutes: cfg.slotMinutes }, cors); }
+      if (method === 'POST' && !sub) {
         const ip = clientIp(req);
         if (!limits.booking.hit(ip).ok) return send(res, 429, { ok: false, error: 'too_many' }, cors);
         const b = await readBody(req, 8_192);

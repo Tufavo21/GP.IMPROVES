@@ -1,7 +1,9 @@
-// Citas que pide el cliente desde la web del taller (app aparte: tridom-citas). Aquí solo se guardan y se convierten en coche cuando llega.
+// Citas que pide el cliente desde la web del taller (app aparte: tridom-citas). Aquí se guardan, con su día y hora, y se convierten en coche cuando llega.
 import { randomUUID } from 'node:crypto';
-import { workshopDb } from './db.js';
+import { getSettings, workshopDb } from './db.js';
 import { queueAppointmentMail } from './mail.js';
+import { localDay } from './report.js';
+import { checkSlot, scheduleCfg } from './schedule.js';
 import { createVisit, visitById } from './visits.js';
 import { cleanText, isEmail, maskEmail, normEmail, parseQuery } from '../shared/rules.js';
 
@@ -31,28 +33,41 @@ export function validateBooking(input) {
 export function submitBooking(wid, input, now = Date.now()) {
   if ((typeof input.website === 'string' && input.website.trim()) || !(Number(input.elapsed) >= MIN_FILL_MS)) return { ok: true, ignored: true };
   const v = validateBooking(input);
-  if (v.errors) return fail('validation', 422, { errors: v.errors });
-  const { name, plate, email, phone, problem } = v.data;
   const db = workshopDb(wid);
+  const cfg = scheduleCfg(getSettings(db));
+  const errors = { ...(v.errors || {}) };
+  if (cfg.slotsOn && !input.slot) errors.slot = 'required';
+  if (Object.keys(errors).length) return fail('validation', 422, { errors });
+  const { name, plate, email, phone, problem } = v.data;
   const since = iso(now - DAY);
   if (db.prepare('SELECT COUNT(*) AS c FROM appointments WHERE email = ? AND created_at > ?').get(email, since).c >= 3) return fail('too_many', 429);
   if (db.prepare('SELECT COUNT(*) AS c FROM appointments WHERE created_at > ?').get(since).c >= 100) return fail('busy', 429);
-  const at = iso(now);
   const same = db.prepare("SELECT id FROM appointments WHERE status = 'requested' AND plate = ? AND email = ?").get(plate, email);
+  let slot = null;
+  if (cfg.slotsOn) {
+    const c = checkSlot(wid, input.slot, now, same?.id);
+    if (c.error) return fail(c.error, c.error === 'slot_taken' ? 409 : 422, c.error === 'slot_invalid' ? { errors: { slot: 'slot_invalid' } } : {});
+    slot = { day: input.slot.date, time: input.slot.time };
+  }
+  const at = iso(now);
   if (same) { // la misma persona corrige su solicitud: se actualiza, no se duplica ni se vuelve a escribir
-    db.prepare('UPDATE appointments SET name = ?, phone = ?, problem = ?, updated_at = ? WHERE id = ?').run(name, phone || null, problem, at, same.id);
+    db.prepare('UPDATE appointments SET name = ?, phone = ?, problem = ?, slot_day = ?, slot_time = ?, updated_at = ? WHERE id = ?').run(name, phone || null, problem, slot?.day || null, slot?.time || null, at, same.id);
     return { ok: true, duplicate: true };
   }
   const id = randomUUID();
-  db.prepare('INSERT INTO appointments (id, name, plate, email, phone, problem, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(id, name, plate, email, phone || null, problem, 'requested', at, at);
-  queueAppointmentMail(wid, { id, name, plate, email, problem }, now);
+  db.prepare('INSERT INTO appointments (id, name, plate, email, phone, problem, status, slot_day, slot_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(id, name, plate, email, phone || null, problem, 'requested', slot?.day || null, slot?.time || null, at, at);
+  queueAppointmentMail(wid, { id, name, plate, email, problem, slotDay: slot?.day, slotTime: slot?.time }, now);
   return { ok: true };
 }
 
-export function listAppointments(wid) {
-  return workshopDb(wid).prepare("SELECT * FROM appointments WHERE status = 'requested' ORDER BY created_at").all()
-    .map((a) => ({ id: a.id, name: a.name, plate: a.plate, email: maskEmail(a.email), phone: a.phone || '', problem: a.problem, createdAt: a.created_at }));
+// Agenda: primero las que tienen hora (por día y hora) y luego las que no.
+export function listAppointments(wid, now = Date.now()) {
+  const rows = workshopDb(wid).prepare("SELECT * FROM appointments WHERE status = 'requested' ORDER BY COALESCE(slot_day, '9999-12-31'), COALESCE(slot_time, '99:99'), created_at").all();
+  return {
+    today: localDay(new Date(now).toISOString()),
+    appointments: rows.map((a) => ({ id: a.id, name: a.name, plate: a.plate, email: maskEmail(a.email), phone: a.phone || '', problem: a.problem, slotDay: a.slot_day || null, slotTime: a.slot_time || null, createdAt: a.created_at })),
+  };
 }
 
 // «Ha llegado»: la cita pasa a ser un coche en el taller (con su aviso de entrada) y el motivo viaja con él.

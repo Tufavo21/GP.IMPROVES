@@ -8,7 +8,7 @@ import { cancelPending, queueVisitMail } from './mail.js';
 import { localDay } from './report.js';
 import { scheduleSync } from './sheets.js';
 import { classifyPlate } from '../shared/plates.js';
-import { cleanText, etaDate, isEmail, maskEmail, normEmail, parseQuery } from '../shared/rules.js';
+import { NEXT, STATES, cleanText, etaDate, isEmail, maskEmail, normEmail, parseQuery } from '../shared/rules.js';
 
 const iso = (ms) => new Date(ms).toISOString();
 const fail = (error, status = 409, extra = {}) => ({ error, status, ...extra });
@@ -37,6 +37,7 @@ export function trackInfo(wid, visitId) {
   return {
     plate: v.plate, make: v.make, model: v.model, state: v.state, eta: v.state === 'finished' ? null : v.eta,
     receivedAt: v.received_at, inProgressAt: v.in_progress_at, finishedAt: v.finished_at,
+    stateAt: db.prepare('SELECT at FROM events WHERE visit_id = ? AND undone = 0 ORDER BY id DESC LIMIT 1').get(visitId)?.at || v.received_at,
     phone: s.phone || '', hours: s.hours || '',
   };
 }
@@ -107,16 +108,17 @@ export function createVisit(wid, session, input, now = Date.now()) {
 }
 
 // ---------- Botones ----------
-const NEXT = { received: ['in_progress', 'finished'], in_progress: ['finished'], finished: [] };
 export function setState(wid, session, id, to, now = Date.now()) {
   const db = workshopDb(wid);
   const v = getVisit(db, id);
   if (!v) return fail('not_found', 404);
-  if (!['in_progress', 'finished'].includes(to)) return fail('invalid', 400);
+  if (!STATES.includes(to) || to === 'received') return fail('invalid', 400);
   if (v.state === to) return { visit: dto(db, v), unchanged: true };
   if (!NEXT[v.state].includes(to)) return fail('bad_transition', 409);
   const at = iso(now);
-  db.prepare(`UPDATE visits SET state = ?, ${to}_at = ? WHERE id = ?`).run(to, at, id);
+  if (to === 'in_progress') db.prepare('UPDATE visits SET state = ?, in_progress_at = COALESCE(in_progress_at, ?) WHERE id = ?').run(to, at, id);
+  else if (to === 'finished') db.prepare('UPDATE visits SET state = ?, finished_at = ? WHERE id = ?').run(to, at, id);
+  else db.prepare('UPDATE visits SET state = ? WHERE id = ?').run(to, id);
   const ev = db.prepare('INSERT INTO events (visit_id, state, prev_state, at, by) VALUES (?, ?, ?, ?, ?)').run(id, to, v.state, at, session.r);
   queueVisitMail(wid, getVisit(db, id), to, Number(ev.lastInsertRowid), now);
   scheduleSync(wid);
@@ -143,8 +145,9 @@ export function undo(wid, session, id, now = Date.now()) {
     scheduleSync(wid);
     return { removed: true, id };
   }
-  db.prepare(`UPDATE visits SET state = ?, ${ev.state}_at = NULL WHERE id = ?`).run(ev.prev_state, id);
   db.prepare('UPDATE events SET undone = 1 WHERE id = ?').run(ev.id);
+  // Las horas se recalculan con los toques que siguen valiendo (un coche puede haber pasado por «En curso» varias veces).
+  db.prepare("UPDATE visits SET state = ?, in_progress_at = (SELECT MIN(at) FROM events WHERE visit_id = ? AND state = 'in_progress' AND undone = 0), finished_at = (SELECT MAX(at) FROM events WHERE visit_id = ? AND state = 'finished' AND undone = 0) WHERE id = ?").run(ev.prev_state, id, id, id);
   scheduleSync(wid);
   return { visit: dto(db, getVisit(db, id)) };
 }

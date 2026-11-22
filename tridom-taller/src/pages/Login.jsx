@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Btn, Field, Wordmark } from '../components.jsx';
+import { Btn, Field, Prefs, Wordmark } from '../components.jsx';
 import { errText } from '../lib/api.js';
 import { login } from '../lib/store.js';
 
@@ -29,6 +29,7 @@ export default function Login() {
         </Field>
         <Btn variant="block" type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Btn>
         <p className="hint"><a href="/privacidad">Privacidad</a></p>
+        <Prefs />
       </form>
     </main>
   );

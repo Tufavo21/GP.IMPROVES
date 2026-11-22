@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Btn, Plate, StateChip, Wordmark } from '../components.jsx';
 import { get, post } from '../lib/api.js';
+import { STATE_LABEL } from '../../shared/rules.js';
 import TrackScene from './TrackScene.jsx';
 
 // Baja de avisos por correo: un enlace en cada correo, sin iniciar sesión.
@@ -22,8 +23,8 @@ export function Unsub({ token }) {
   );
 }
 
-const HEADLINE = { received: 'Tu coche está en el taller', in_progress: 'Estamos trabajando en tu coche', finished: 'Tu coche está listo' };
-const SUBLINE = { received: 'Lo hemos recibido y pronto empezaremos con él.', in_progress: 'Te avisaremos por correo en cuanto esté listo.', finished: 'Ya puedes pasar a recogerlo.' };
+const HEADLINE = { received: 'Tu coche está en el taller', in_progress: 'Estamos trabajando en tu coche', awaiting_part: 'Esperamos una pieza para tu coche', awaiting_approval: 'Necesitamos tu aprobación', finished: 'Tu coche está listo' };
+const SUBLINE = { received: 'Lo hemos recibido y pronto empezaremos con él.', in_progress: 'Te avisaremos por correo en cuanto esté listo.', awaiting_part: 'Hemos pedido la pieza y seguiremos en cuanto llegue. Te avisamos por correo.', awaiting_approval: 'Te hemos enviado el presupuesto: apruébalo respondiendo al correo o llamando al taller y seguimos enseguida.', finished: 'Ya puedes pasar a recogerlo.' };
 const fmtDay = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Madrid' });
 const fmtTime = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 const when = (iso) => (iso ? `${fmtDay.format(new Date(iso))}, ${fmtTime.format(new Date(iso))}` : null);
@@ -53,8 +54,9 @@ export function Track({ token }) {
       </div></main>
     );
   }
-  const steps = [['received', 'En el taller', info.receivedAt], ['in_progress', 'En curso', info.inProgressAt], ['finished', 'Listo', info.finishedAt]];
-  const at = steps.findIndex(([s]) => s === info.state);
+  const wait = info.state === 'awaiting_part' || info.state === 'awaiting_approval';
+  const steps = [['received', 'En el taller', info.receivedAt], wait ? [info.state, STATE_LABEL[info.state], info.stateAt] : ['in_progress', 'En curso', info.inProgressAt], ['finished', 'Listo', info.finishedAt]];
+  const at = wait ? 1 : steps.findIndex(([s]) => s === info.state);
   const car = [info.make, info.model].filter(Boolean).join(' ');
   return (
     <main className="page track">

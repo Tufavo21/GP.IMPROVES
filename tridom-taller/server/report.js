@@ -1,7 +1,7 @@
 // Datos para la hoja de cálculo, el Excel y el resumen: se calculan siempre desde la base (la hoja es solo una copia).
 import { TIMEZONE } from './config.js';
 import { workshopDb } from './db.js';
-import { STATE_LABEL } from '../shared/rules.js';
+import { STATE_LABEL, WAITING } from '../shared/rules.js';
 import { formatPlate } from '../shared/plates.js';
 
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -44,6 +44,7 @@ export function stats(wid, now = new Date()) {
     today: { received: all.filter((v) => localDay(v.received_at) === today).length, finished: all.filter((v) => v.finished_at && localDay(v.finished_at) === today).length },
     pending: all.filter((v) => v.state !== 'finished').length,
     inProgress: all.filter((v) => v.state === 'in_progress').length,
+    waiting: all.filter((v) => WAITING.includes(v.state)).length,
     avgTotalMin: avg(fin.map((v) => mins(v.received_at, v.finished_at)).filter((x) => x !== null)),
     avgWorkMin: avg(fin.map((v) => mins(v.in_progress_at, v.finished_at)).filter((x) => x !== null)),
     finishedCount: fin.length, days,
@@ -94,7 +95,7 @@ export function periodStats(wid, period, now = new Date()) {
   else rows = [...buckets.keys()].sort().map((k) => [k, `${k}:00`]);
   return {
     period: p, label, prevLabel, from, to: today, cur: span(from, today), prev: span(prevFrom, prevTo),
-    open: { pending: all.filter((v) => v.state !== 'finished').length, inProgress: all.filter((v) => v.state === 'in_progress').length },
+    open: { pending: all.filter((v) => v.state !== 'finished').length, inProgress: all.filter((v) => v.state === 'in_progress').length, waiting: all.filter((v) => WAITING.includes(v.state)).length },
     buckets: rows.map(([k, name]) => ({ key: k, label: name, received: buckets.get(k)?.received || 0, finished: buckets.get(k)?.finished || 0 })),
   };
 }
