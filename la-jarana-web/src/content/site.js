@@ -27,7 +27,6 @@ export const GALERIA = [
   { id: 'tardeos', titulo: 'Tardeos', txt: 'Empiezan a media tarde. Cuándo acaban, ya es otro tema.' },
   { id: 'fiestas', titulo: 'Fiestas patronales', txt: 'Nuestra especialidad. Venimos entrenados todo el año.' },
   { id: 'pajar', titulo: 'El Pajar', txt: 'Sede central de operaciones. Acceso restringido.' },
-  { id: 'merch', titulo: 'Merchandising en acción', txt: 'La marca, puesta. Así es como se lleva.' },
 ];
 
 // img: null → placeholder [FALTA IMAGEN]. tipo 'vaso3d' abre el vaso interactivo.

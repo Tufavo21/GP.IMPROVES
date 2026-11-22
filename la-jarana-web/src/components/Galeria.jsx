@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { MaskWords } from './Reveal.jsx';
 import { GALERIA } from '../content/site.js';
 
-// Fotos por categoría: se detectan solas en src/assets/galeria/<categoria>/ (tardeos, fiestas, pajar, merch).
+// Fotos por categoría: se detectan solas en src/assets/galeria/<categoria>/ (tardeos, fiestas, pajar).
 const found = import.meta.glob('../assets/galeria/*/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' });
 const byCat = {};
 Object.keys(found).sort().forEach((k) => { const c = k.split('/').at(-2); (byCat[c] ||= []).push(found[k]); });

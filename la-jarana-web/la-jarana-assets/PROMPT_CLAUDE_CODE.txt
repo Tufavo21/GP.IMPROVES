@@ -1,0 +1,58 @@
+Cambios en la web de La Jarana. Copia esta carpeta (la-jarana-assets/) dentro del proyecto y usa sus archivos tal cual. Cambia SOLO lo que se indica; el resto se queda como está.
+
+1. VASO QUE SE LLENA → EN EL HERO
+Mover la animación de "sírvete una" (vaso que se llena con el scroll + porcentaje + texto) a la PRIMERA pantalla, la que se ve nada más entrar. Fusionarla con el vaso 3D del hero; no puede haber dos vasos.
+- Al entrar se ve el vaso vacío girando, el título y el texto "haz scroll para servirte una".
+- El hero se queda anclado (sticky, 100svh) mientras se llena: chorro de cerveza desde arriba, porcentaje subiendo y espuma que rebosa al 100% (vaso.setFill(progreso) de vaso3d/vaso3d.js).
+- Al llegar al 100% se suelta y entra directamente la siguiente sección, sin hueco.
+- Eliminar la sección del vaso que había más abajo.
+- En móvil (390x844 y 360x800) caben a la vez el vaso, el porcentaje y el texto, sin solaparse.
+- prefers-reduced-motion: vaso ya lleno, sin anclaje.
+
+2. QUITAR EL ESCUDO DE RUBIELOS
+Eliminar el escudo/logo de Rubielos de Mora y el hueco [FALTA ESCUDO RUBIELOS] de toda la web, sin dejar espacios vacíos.
+
+3. QUITAR "MERCHANDISING EN ACCIÓN"
+En las pruebas gráficas/galería, borrar la categoría "Merchandising en acción". El merchandising solo tiene su propio apartado.
+
+4. SELLO OFICIAL DE LA JARANA (sello/sello_la_jarana.png)
+Es el sello real de la peña (tinta azul, PNG transparente 1254x1254). Sustituye a CUALQUIER otro sello que haya ahora en la web.
+- Va SIEMPRE en todos los comunicados (los publicados y los generados), abajo a la derecha, ligeramente girado (-6° a -10°) y en mix-blend-mode: multiply para que parezca tinta estampada sobre el papel.
+- Animación de entrada al hacer scroll: "golpe de sello" (aparece grande y desenfocado, baja de golpe a su tamaño con un pequeño rebote y una vibración muy corta del papel). Solo una vez por comunicado.
+- Úsalo también como favicon (versión recortada a 512x512) y como imagen de previsualización (og:image) junto al logo.
+- No recolorear ni redibujar el sello.
+
+5. SECCIÓN COMUNICADOS (formato oficial)
+Los comunicados de la web tienen que reproducir el formato real de la peña (referencia: comunicados/comunicado_14sep_referencia.jpg):
+- Hoja blanca tipo papel con sombra suave, en columna centrada (máx. ~720px; en móvil a ancho completo con márgenes de 16px).
+- Cabecera: silueta del logo centrada + "La Jarana" / "Rubielos de Mora" en serif clásica.
+- Primera frase en MAYÚSCULAS NEGRITA con letra capital grande ("L" de LA JARANA ocupando 3 líneas).
+- Puntos numerados con sangría, subpuntos numerados, y las palabras clave en negrita cursiva.
+- Pie a tres columnas: "Make Rubielos Great Again" · "1 de 2" · "CEO of Gúdar-Javalambre".
+- Sello oficial (punto 4) abajo a la derecha.
+- Encima de cada comunicado, la etiqueta "Comunicado · fecha".
+Comunicado real para publicar (transcribirlo EXACTO, sin cambiar ni una palabra):
+   Fecha: 14 de septiembre
+   LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:
+   1. Que agradece la asistencia a todas las personas que nos acompañaron durante la tarde del sábado.
+   2. Que agradece con mayor fuerza si cabe a las siguientes personas:
+      1. A Dios.
+      2. A DJ Chisco por su por su trabajo a los mandos de la música.
+      3. Al Mago Mel por la donación desinteresada del altavoz que hizo posible que pudiéramos bailar y beber bajo el sol.
+      4. A Los Colgaos, íntimo y principal colaborador logístico, por su apoyo incondicional en la preparación y desarrollo del tardeo; así como por la donación de diferentes bebestibles.
+      5. A La Penúltima por la preparación y logística del Bingo.
+      6. A El Xity / El Vicio por la donación de su altavoz.
+      7. A Javier Baleriola, compañero, por la donación e instalación de los focos.
+      8. A todo el mundo que, con su colaboración, hizo posible una tarde deliciosa (pidiendo humildes disculpas si no se han visto nombrados explícitamente)
+   3. Que La Jarana ha aprobado y convocado (D.M): El IV Tardeo de la Jarana para las Fiestas Patronales de 2027.
+   (Negrita cursiva en: agradece; agradece con mayor fuerza si cabe; Dios; DJ Chisco; Mago Mel; Los Colgaos; La Penúltima; El Xity / El Vicio; Javier Baleriola; todo el mundo; y la línea final "El IV Tardeo de la Jarana para las Fiestas Patronales de 2027", centrada y más grande.)
+   Nota: "por su por su" está así en el original; mantenerlo.
+- Estructura de datos: los comunicados salen de un archivo comunicados.json (fecha, titular, puntos, subpuntos, palabras en negrita) para que añadir uno nuevo sea solo añadir una entrada. El más reciente arriba.
+- El generador "Crea tu propio comunicado" usa EXACTAMENTE esta misma plantilla y el mismo sello (con la línea "Comunicado proporcionado por La Jarana" en el pie). Todo el texto siempre dentro del marco, también en la imagen descargada.
+
+6. VERIFICACIÓN con Playwright en 390x844, 360x800 y 1440:
+- capturas del hero al 0%, 50% y 100% de llenado, con todo visible y la sección siguiente entrando justo después;
+- captura del comunicado del 14 de septiembre comparada con la referencia (mismo formato, texto idéntico, sello abajo a la derecha);
+- captura de un comunicado generado en "Largo" con todo dentro del marco y el sello;
+- comprobar que no queda rastro del escudo ni de "Merchandising en acción".
+Sin errores de consola. Al ser un cambio grande, pasar la revisión con Codex antes de dar por terminado.

@@ -6,7 +6,6 @@ import Hero from './components/Hero.jsx';
 import Marquee from './components/Marquee.jsx';
 import Comunicados from './components/Comunicados.jsx';
 import Stories from './components/Stories.jsx';
-import Llenado from './components/Llenado.jsx';
 import Nosotros from './components/Nosotros.jsx';
 import Mapa from './components/Mapa.jsx';
 import Galeria from './components/Galeria.jsx';
@@ -36,7 +35,6 @@ export default function App() {
         <Hero />
         <Marquee />
         <Comunicados onOpen={setStory} />
-        <Llenado />
         <Nosotros />
         <Mapa />
         <Galeria />

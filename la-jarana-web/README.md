@@ -23,10 +23,11 @@ Modelo por defecto `gemini-2.5-flash` (cámbialo con la variable `GEMINI_MODEL` 
 MapLibre + OpenFreeMap "liberty" (sin clave) + relieve terrarium de AWS Open Data. Pajar: 40.187750, -0.654778.
 Los avisos de consola sobre iconos que faltan ("swimming_pool", "gate"…) vienen del estilo de OpenFreeMap, no de la web.
 
+## Comunicados
+Salen de `src/content/comunicados.json`: para publicar uno nuevo, añade una entrada AL PRINCIPIO del array (el más reciente arriba) con `fecha`, `titular`, `puntos` (`texto`, `negrita`, `subpuntos`, `destacado`). Las frases de `negrita` salen en negrita cursiva. El sello oficial (`public/img/sello.webp`, del PNG de `la-jarana-assets/sello/`) se estampa siempre abajo a la derecha.
+
 ## Pendiente (no inventado)
-- Escudo de Rubielos de Mora → hueco `[FALTA ESCUDO RUBIELOS]` en `src/components/Nosotros.jsx`.
 - Mockups de sudadera y peto → `img` en `src/content/site.js` (MERCH).
-- Fotos de ambiente → `src/assets/galeria/<tardeos|fiestas|pajar|merch>/` (se detectan solas).
-- Comunicados reales en `src/content/comunicados.js` (los actuales son de ejemplo).
+- Fotos de ambiente → `src/assets/galeria/<tardeos|fiestas|pajar>/` (se detectan solas).
 - Imagen estática del mapa para el fallback sin WebGL (ahora muestra la foto del interior del pajar).
 - Año de fundación y dominio.

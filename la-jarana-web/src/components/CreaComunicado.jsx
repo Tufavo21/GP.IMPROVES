@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ESTILOS, EXTENSIONES, generaLocal, limpiaTema } from '../content/plantillas.js';
-import { FORMULA, descargaComunicado } from '../lib/comunicadoCanvas.js';
-import { Sello } from './Comunicados.jsx';
+import { descargaComunicado } from '../lib/comunicadoCanvas.js';
+import { FORMULA, fechaHoy } from '../content/comunicados.js';
+import Hoja from './Hoja.jsx';
 
 // Endpoint del Worker (Cloudflare) que llama a Gemini con la clave guardada como secreto.
 // Se configura en build: VITE_COMUNICADO_API=https://<tu-worker>.workers.dev
@@ -39,7 +40,10 @@ export default function CreaComunicado() {
     setBusy(true);
     let c;
     try { c = await generaRemoto(datos); } catch { c = generaLocal(datos); }
-    setRes(c); setN((x) => x + 1); setBusy(false);
+    // Misma estructura que los comunicados publicados; el tema sale en negrita cursiva.
+    const negrita = datos.tema ? [datos.tema] : [];
+    setRes({ fecha: fechaHoy(), titular: FORMULA, puntos: c.puntos.map((texto) => ({ texto, negrita, subpuntos: [], destacado: '' })), origen: c.origen });
+    setN((x) => x + 1); setBusy(false);
   };
 
   return (
@@ -69,19 +73,8 @@ export default function CreaComunicado() {
           {res ? (
             <motion.div key={n} initial={reduce ? false : { y: 30, opacity: 0, rotate: -1.5 }} animate={{ y: 0, opacity: 1, rotate: 0 }} exit={{ opacity: 0 }}
               transition={{ type: 'spring', stiffness: 200, damping: 22 }}>
-              <article className="doc" lang="es">
-                <header className="doc-head"><span className="doc-logo" role="img" aria-label="Logo de La Jarana" /><span className="display">La Jarana · Rubielos de Mora</span></header>
-                <h4 className="display doc-title">{res.titulo}</h4>
-                <p className="doc-formula"><span className="cap display">{FORMULA[0]}</span>{FORMULA.slice(1)}</p>
-                <ol className="doc-list">{res.puntos.map((p, i) => <li key={i}>{p}</li>)}</ol>
-                <footer className="doc-foot">
-                  <div>
-                    <p className="display">Make Rubielos Great Again · CEO of Gúdar-Javalambre</p>
-                    <p className="small">Comunicado proporcionado por La Jarana</p>
-                  </div>
-                  <Sello i={`crea-${n}`} className="doc-stamp" delay={0.35} />
-                </footer>
-              </article>
+              <p className="com-label"><span>Comunicado · {res.fecha}</span></p>
+              <Hoja c={res} proporcionado />
               <div className="doc-actions">
                 <button className="btn" onClick={() => baja('story')}><span>Descargar story (1080×1920)</span></button>
                 <button className="btn" onClick={() => baja('a4')}><span>Descargar A4</span></button>
