@@ -5,6 +5,7 @@ import { getWorkshop, listWorkshops } from './auth.js';
 import { queueSummary } from './mail.js';
 import { localDay, localHour } from './report.js';
 import { formatPlate } from '../shared/plates.js';
+import { STATE_LABEL, WAITING } from '../shared/rules.js';
 
 export const WEEKLY_DEFAULTS = { weeklyOn: true, weeklyDay: 5, weeklyHour: 19, staleDays: 7 }; // viernes a las 19:00, atascado = 7 días
 const DAY_MS = 86_400_000;
@@ -54,7 +55,7 @@ export function weeklyData(wid, now = new Date()) {
     name: getWorkshop(wid).name, today, start, staleDays: s.staleDays,
     cur: span(start, today), prev: span(prevStart, prevEnd), history,
     repaired: all.filter((v) => inRange(v.finished_at, start, today)).sort((a, b) => a.finished_at.localeCompare(b.finished_at)),
-    inProgress: open.filter((v) => v.state === 'in_progress'), waiting: open.filter((v) => v.state === 'received'),
+    inProgress: open.filter((v) => v.state === 'in_progress'), waiting: open.filter((v) => v.state === 'received'), onHold: open.filter((v) => WAITING.includes(v.state)),
     stale: open.filter((v) => age(v) >= s.staleDays).sort((a, b) => a.received_at.localeCompare(b.received_at)).map((v) => ({ ...v, days: age(v) })),
     age,
   };
@@ -86,6 +87,13 @@ export function weeklyText(wid, now = new Date()) {
   for (const v of ip.shown) L.push(line(v, `en curso desde el ${short(localDay(v.in_progress_at || v.received_at))} (${plural(d.age(v), 'día', 'días')} en el taller)`));
   if (ip.more) L.push(`- … y ${ip.more} más.`);
 
+  const oh = cap(d.onHold);
+  if (d.onHold.length) {
+    L.push('', `EN ESPERA: PIEZA O APROBACIÓN (${d.onHold.length})`);
+    for (const v of oh.shown) L.push(line(v, `${STATE_LABEL[v.state].toLowerCase()} · entró el ${short(localDay(v.received_at))} (${plural(d.age(v), 'día', 'días')})`));
+    if (oh.more) L.push(`- … y ${oh.more} más.`);
+  }
+
   const wt = cap(d.waiting);
   L.push('', `EN EL TALLER, SIN EMPEZAR (${d.waiting.length})`);
   if (!d.waiting.length) L.push('- Ninguno.');
@@ -95,11 +103,11 @@ export function weeklyText(wid, now = new Date()) {
   const st = cap(d.stale);
   L.push('', `ATENCIÓN: LLEVAN ${d.staleDays} DÍAS O MÁS SIN TERMINAR (${d.stale.length})`);
   if (!d.stale.length) L.push(`- Ninguno. Todo lo abierto entró hace menos de ${d.staleDays} días.`);
-  for (const v of st.shown) L.push(line(v, `entró el ${short(localDay(v.received_at))} (${plural(v.days, 'día', 'días')}) · ${v.state === 'in_progress' ? 'en curso' : 'sin empezar'}`));
+  for (const v of st.shown) L.push(line(v, `entró el ${short(localDay(v.received_at))} (${plural(v.days, 'día', 'días')}) · ${v.state === 'received' ? 'sin empezar' : STATE_LABEL[v.state].toLowerCase()}`));
   if (st.more) L.push(`- … y ${st.more} más.`);
 
   L.push('', 'Este informe se envía solo cada semana. Puedes cambiar el día, la hora y a partir de cuántos días un coche se considera atascado en Ajustes.');
-  return { subject: `Resumen de la semana · ${d.name}`, body: L.join('\n'), empty: !d.cur.received && !d.cur.finished && !d.inProgress.length && !d.waiting.length };
+  return { subject: `Resumen de la semana · ${d.name}`, body: L.join('\n'), empty: !d.cur.received && !d.cur.finished && !d.inProgress.length && !d.waiting.length && !d.onHold.length };
 }
 
 // Se llama cada minuto: una vez por semana, a partir del día y la hora elegidos. Si el servidor estuvo apagado, sale al volver.

@@ -1,11 +1,31 @@
 import { useEffect, useId, useState } from 'react';
 import { formatPlate } from '../shared/plates.js';
 import { STATE_LABEL } from '../shared/rules.js';
+import { setPref, usePrefs } from './lib/prefs.js';
 import { clearToast, dismissUndo, undoLast, useStore } from './lib/store.js';
 
 export const Wordmark = () => <a href="/" className="wordmark" aria-label="Tridom Automotive">Tridom <b>Automotive</b></a>;
 export const Plate = ({ value, className = '' }) => <span className={`plate ${className}`}>{formatPlate(value)}</span>;
 export const StateChip = ({ state }) => <span className="chip" data-state={state}>{STATE_LABEL[state]}</span>;
+
+// Ajustes de pantalla del dispositivo: pensados para llevar guantes o trabajar a plena luz.
+export function Prefs() {
+  const p = usePrefs();
+  const rows = [['big', 'Botones extra grandes', 'Para usar con guantes'], ['contrast', 'Alto contraste', 'Para leer a plena luz del sol'], ['haptics', 'Vibración al pulsar', 'Un toque en cada botón']];
+  return (
+    <details className="prefs">
+      <summary className="btn btn--ghost btn--sm" aria-label="Ajustes de pantalla">Pantalla</summary>
+      <div className="prefs-menu">
+        {rows.map(([k, label, hint]) => (
+          <label key={k} className="check prefs-row">
+            <input type="checkbox" checked={!!p[k]} onChange={(e) => setPref(k, e.target.checked)} />
+            <span><strong>{label}</strong><br /><span className="hint">{hint}</span></span>
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 export function Btn({ variant = '', className = '', children, ...rest }) {
   const cls = `btn ${variant.split(' ').filter(Boolean).map((v) => `btn--${v}`).join(' ')} ${className}`;

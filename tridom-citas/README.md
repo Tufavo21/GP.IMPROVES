@@ -2,7 +2,7 @@
 
 Formulario de cita para **el cliente del taller**. Es una app aparte de la del mecánico (`tridom-taller`): se publica en su propio sitio y se mete en la web del taller. No tiene login ni guarda nada: manda la solicitud a la API de `tridom-taller`, que la guarda en la base de datos de ese taller y la muestra al mecánico como «cita pendiente».
 
-El cliente escribe: **nombre, matrícula, correo, móvil (opcional) y el motivo** (ITV, revisión, «no me va el aire acondicionado»…). Recibe un correo de confirmación y el taller se pone en contacto con él para acordar día y hora.
+El cliente escribe: **nombre, matrícula, correo, móvil (opcional) y el motivo** (ITV, revisión, «no me va el aire acondicionado»…) y **elige día y hora** entre los huecos libres del taller (por ejemplo, un coche cada 15 minutos). Recibe un correo con la cita confirmada. Si el taller desactiva la elección de hora en sus Ajustes, el formulario funciona sin ella y el taller se pone en contacto para acordarla.
 
 ## Probarlo en local
 
@@ -46,5 +46,5 @@ npm run build                                          # genera dist/
 
 ## Pendiente
 
-- Elegir día y hora de la cita (ahora el taller las acuerda con el cliente por teléfono o correo).
+- Que el cliente pueda cancelar o cambiar su cita desde el correo.
 - Avisar al mecánico o al dueño por correo cuando llega una cita.

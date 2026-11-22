@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Btn, Field } from '../components.jsx';
 import { ERR, errText, get, patch, post } from '../lib/api.js';
+import { useStore } from '../lib/store.js';
 import { DEFAULT_TEMPLATES, PLACEHOLDERS, STATE_LABEL, STATES, renderTemplate } from '../../shared/rules.js';
 
 const fmtMin = (m) => (m === null || m === undefined ? '—' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim());
@@ -11,13 +12,14 @@ function useLoad(path) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const load = useCallback(async () => {
+    if (!path) return;
     try { const r = await get(path); if (r.ok) { setData(r); setError(null); } else setError(errText(r.error)); } catch { setError('Sin conexión.'); }
   }, [path]);
   useEffect(() => { load(); }, [load]);
   return { data, error, load, setData };
 }
 
-const KIND = { appointment: 'Cita', received: 'Alta', in_progress: 'En curso', finished: 'Finalizado', summary: 'Resumen' };
+const KIND = { appointment: 'Cita', received: 'Alta', in_progress: 'En curso', awaiting_part: 'Esperando pieza', awaiting_approval: 'Esperando aprobación', finished: 'Finalizado', summary: 'Resumen' };
 const STATUS = { pending: 'En camino', sending: 'Enviando', sent: 'Enviado', failed: 'Falló', bounced: 'Rebotó', cancelled: 'Deshecho', skipped_dup: 'Repetido (no se envió)', skipped_unsub: 'Baja del cliente' };
 
 export function Mail() {
@@ -132,7 +134,7 @@ function Period() {
           <div className="stats stats--4">
             <div className="stat"><b>{data.cur.received}</b><span>Entradas</span><Diff cur={data.cur.received} prev={data.prev.received} label={data.prevLabel} /></div>
             <div className="stat"><b>{data.cur.finished}</b><span>Finalizados</span><Diff cur={data.cur.finished} prev={data.prev.finished} label={data.prevLabel} /></div>
-            <div className="stat"><b>{data.open.pending}</b><span>Siguen en el taller ahora</span><span className="diff">{data.open.inProgress} en curso</span></div>
+            <div className="stat"><b>{data.open.pending}</b><span>Siguen en el taller ahora</span><span className="diff">{data.open.inProgress} en curso{data.open.waiting ? ` · ${data.open.waiting} en espera` : ''}</span></div>
             <div className="stat"><b>{fmtMin(data.cur.avgTotalMin)}</b><span>Tiempo medio en el taller</span><Diff cur={data.cur.avgTotalMin} prev={data.prev.avgTotalMin} label={data.prevLabel} lowerIsBetter /></div>
           </div>
           {p === 'year' && <YearChart buckets={data.buckets} year={data.from.slice(0, 4)} />}
@@ -156,7 +158,8 @@ function Period() {
 
 export function Summary() {
   const { data, error, load } = useLoad('/owner/stats');
-  const { data: st, load: loadSettings } = useLoad('/owner/settings');
+  const isOwner = useStore().role === 'owner';
+  const { data: st, load: loadSettings } = useLoad(isOwner ? '/owner/settings' : null); // el mecánico no ve datos de ajustes
   const sheetId = st?.settings.sheetId;
   const [msg, setMsg] = useState(null);
   const sync = async () => { setMsg('Sincronizando…'); try { const r = await post('/owner/sheet/sync'); setMsg(r.status === 'ok' ? 'Hoja actualizada.' : r.status === 'no_credentials' ? 'Falta conectar Google (lo hace Tridom).' : r.error || 'No se pudo sincronizar.'); } catch { setMsg('Sin conexión.'); } loadSettings(); };
@@ -180,7 +183,7 @@ export function Summary() {
           </div>
         </>
       )}
-      <div className="card">
+      {isOwner && <div className="card">
         <h2>Hoja de cálculo</h2>
         <p className="hint">Se actualiza sola con cada botón. La base de datos manda: si borras filas de la hoja, se vuelven a escribir.</p>
         <div className="actions">
@@ -191,7 +194,7 @@ export function Summary() {
         </div>
         {msg && <p className="notice" role="status">{msg}</p>}
         {!sheetId && <p className="hint">Aún no hay hoja de Google conectada: ve a «Ajustes».</p>}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -246,6 +249,59 @@ function Weekly() {
   );
 }
 
+const withText = (s) => ({ ...s, closedText: (s.closedDates || []).join('\n') });
+const DAYS_ES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const LEAD = [[0, 'Sin antelación'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [1440, '1 día']];
+
+// Cuándo se puede pedir cita: horario de cada día, tamaño del hueco y cuántos coches caben en cada uno.
+function Calendar({ f, setF, errors }) {
+  const range = (d, k) => (f.schedule[d] || [])[k] || ['', ''];
+  const setRange = (d, k, i, v) => {
+    const cur = [0, 1].map((n) => [...range(d, n)]);
+    cur[k][i] = v;
+    setF({ ...f, schedule: { ...f.schedule, [d]: cur.filter((r) => r[0] && r[1]) }, draft: { ...(f.draft || {}), [`${d}-${k}-${i}`]: v } });
+  };
+  const val = (d, k, i) => f.draft?.[`${d}-${k}-${i}`] ?? range(d, k)[i];
+  const num = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  return (
+    <div className="card">
+      <h2>Citas: día y hora</h2>
+      <label className="check"><input type="checkbox" checked={f.slotsOn} onChange={(e) => setF({ ...f, slotsOn: e.target.checked })} /><span>Los clientes eligen día y hora al pedir cita (ven los huecos libres)</span></label>
+      <div className="row2">
+        <Field label="Un coche cada…" error={errors.slotMinutes && ERR.invalid}>{(a) => <select className="input" value={f.slotMinutes} onChange={num('slotMinutes')} {...a}>{[5, 10, 15, 20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} minutos</option>)}</select>}</Field>
+        <Field label="Coches por hueco" error={errors.slotCapacity && ERR.invalid}>{(a) => <select className="input" value={f.slotCapacity} onChange={num('slotCapacity')} {...a}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>}</Field>
+      </div>
+      <div className="row2">
+        <Field label="Se puede pedir con una antelación de hasta" error={errors.maxDaysAhead && ERR.invalid}>{(a) => <select className="input" value={f.maxDaysAhead} onChange={num('maxDaysAhead')} {...a}>{[7, 14, 30, 60, 90].map((n) => <option key={n} value={n}>{n} días</option>)}</select>}</Field>
+        <Field label="Antelación mínima" error={errors.minLeadMinutes && ERR.invalid} hint="Para que no te pidan un hueco para dentro de cinco minutos.">{(a) => <select className="input" value={f.minLeadMinutes} onChange={num('minLeadMinutes')} {...a}>{LEAD.map(([m, l]) => <option key={m} value={m}>{l}</option>)}</select>}</Field>
+      </div>
+      <h3>Horario de cada día</h3>
+      {errors.schedule && <p className="err" role="alert">Revisa las horas: la salida tiene que ser posterior a la entrada.</p>}
+      <div className="sched">
+        {DAYS_ES.map((name, idx) => {
+          const d = idx + 1;
+          return (
+            <div key={d} className="sched-row">
+              <strong>{name}</strong>
+              {[0, 1].map((k) => (
+                <span key={k} className="sched-range">
+                  <input className="input" type="time" aria-label={`${name}, ${k ? 'tarde' : 'mañana'}: desde`} value={val(d, k, 0)} onChange={(e) => setRange(d, k, 0, e.target.value)} />
+                  <span aria-hidden="true">–</span>
+                  <input className="input" type="time" aria-label={`${name}, ${k ? 'tarde' : 'mañana'}: hasta`} value={val(d, k, 1)} onChange={(e) => setRange(d, k, 1, e.target.value)} />
+                </span>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      <p className="hint">Deja las horas en blanco para los días que no abres, o para la tarde si no abres por la tarde.</p>
+      <Field label="Días cerrados (festivos, vacaciones)" error={errors.closedDates && 'Escribe las fechas como 2026-12-25, una por línea.'} hint="Una fecha por línea con el formato 2026-12-25.">
+        {(a) => <textarea className="input" rows={3} value={f.closedText} onChange={(e) => setF({ ...f, closedText: e.target.value })} spellCheck="false" {...a} />}
+      </Field>
+    </div>
+  );
+}
+
 const STATUS_SHEET = { ok: 'Conectada', pending: 'Pendiente de la primera sincronización', error: 'Error', no_credentials: 'Falta conectar Google (lo hace Tridom)', off: 'Sin hoja' };
 
 export function Settings() {
@@ -256,7 +312,7 @@ export function Settings() {
   const [newKey, setNewKey] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [tplKey, setTplKey] = useState('received');
-  useEffect(() => { if (data && !f) setF(data.settings); }, [data, f]);
+  useEffect(() => { if (data && !f) setF(withText(data.settings)); }, [data, f]);
   if (error) return <div className="page"><p className="notice notice--error">{error}</p></div>;
   if (!f) return <div className="page"><p className="hint">Cargando…</p></div>;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -268,11 +324,13 @@ export function Settings() {
     const body = {
       phone: f.phone, hours: f.hours, replyTo: f.replyTo, ownerEmail: f.ownerEmail, summaryOn: f.summaryOn, summaryHour: Number(f.summaryHour),
       weeklyOn: f.weeklyOn, weeklyDay: Number(f.weeklyDay), weeklyHour: Number(f.weeklyHour), staleDays: Number(f.staleDays),
+      slotsOn: f.slotsOn, slotMinutes: Number(f.slotMinutes), slotCapacity: Number(f.slotCapacity), maxDaysAhead: Number(f.maxDaysAhead), minLeadMinutes: Number(f.minLeadMinutes),
+      schedule: f.schedule, closedDates: f.closedText.split(/[\s,;]+/).filter(Boolean),
       sheetId: f.sheetId.trim(), templates: f.templates,
     };
     try {
       const r = await patch('/owner/settings', body);
-      if (r.ok) { setErrors({}); setData({ ...data, settings: r.settings }); setF(r.settings); setSaved('Guardado.'); }
+      if (r.ok) { setErrors({}); setData({ ...data, settings: r.settings }); setF(withText(r.settings)); setSaved('Guardado.'); }
       else { setErrors(r.errors || {}); setSaved(errText(r.error)); }
     } catch { setSaved('Sin conexión: no se ha guardado.'); }
   };
@@ -328,6 +386,8 @@ export function Settings() {
         <p className="hint">Se envía al correo de arriba («Mi correo»). Guarda los ajustes antes de probarlo.</p>
         <Weekly />
       </div>
+
+      <Calendar f={f} setF={setF} errors={errors} />
 
       <Booking url={f.bookingUrl} />
 

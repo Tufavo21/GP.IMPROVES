@@ -80,18 +80,18 @@ export function queueVisitMail(wid, visit, kind, eventId, now = Date.now()) {
 }
 
 // Confirmación de la cita que ha pedido el cliente desde la web del taller. Sale al momento (no hay «deshacer»).
+const slotLong = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 export function queueAppointmentMail(wid, appt, now = Date.now()) {
   const db = workshopDb(wid);
   const w = getWorkshop(wid);
   const s = getSettings(db);
-  const body = [
-    `Hola ${appt.name},`, '',
-    `Hemos recibido tu solicitud de cita en ${w.name} para el coche ${formatPlate(appt.plate)}.`, '',
-    `Motivo: ${appt.problem}`, '',
-    `${w.name} se pondrá en contacto contigo para acordar el día y la hora.`,
-    s.phone ? `Teléfono: ${s.phone}` : '',
-  ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
-  const row = { id: randomUUID(), visit_id: null, event_id: null, kind: 'appointment', to_email: appt.email, subject: `Hemos recibido tu solicitud de cita en ${w.name}`, body, created_at: iso(now), send_after: iso(now), error: null };
+  const when = appt.slotDay && appt.slotTime ? `${slotLong.format(new Date(`${appt.slotDay}T12:00:00Z`))} a las ${appt.slotTime}` : null;
+  const lines = when
+    ? [`Hola ${appt.name},`, '', `Tu cita en ${w.name} está confirmada: ${when}.`, '', `Coche: ${formatPlate(appt.plate)}`, `Motivo: ${appt.problem}`, '', 'Te esperamos. Si no puedes venir, avísanos para dar el hueco a otro cliente.', s.phone ? `Teléfono: ${s.phone}` : '']
+    : [`Hola ${appt.name},`, '', `Hemos recibido tu solicitud de cita en ${w.name} para el coche ${formatPlate(appt.plate)}.`, '', `Motivo: ${appt.problem}`, '', `${w.name} se pondrá en contacto contigo para acordar el día y la hora.`, s.phone ? `Teléfono: ${s.phone}` : ''];
+  const body = lines.filter((l, i, a) => l !== '' || (i > 0 && a[i - 1] !== '')).join('\n').trim();
+  const subject = when ? `Cita confirmada en ${w.name}: ${when}` : `Hemos recibido tu solicitud de cita en ${w.name}`;
+  const row = { id: randomUUID(), visit_id: null, event_id: null, kind: 'appointment', to_email: appt.email, subject, body, created_at: iso(now), send_after: iso(now), error: null };
   const unsub = db.prepare('SELECT 1 FROM unsubs WHERE email = ?').get(appt.email);
   return insertMail(db, { ...row, status: unsub ? 'skipped_unsub' : 'pending' });
 }

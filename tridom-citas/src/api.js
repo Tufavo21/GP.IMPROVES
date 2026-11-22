@@ -10,6 +10,16 @@ export async function getInfo(id) {
   } catch { return { offline: true }; }
 }
 
+// Huecos libres: { days: [{ date, slots: [{ time, free }] }], lastDay, slotMinutes }.
+export async function getSlots(id, from, days = 31) {
+  try {
+    const q = new URLSearchParams({ days: String(days), ...(from ? { from } : {}) });
+    const r = await fetch(`${API}/public/booking/${encodeURIComponent(id)}/slots?${q}`);
+    const d = await r.json().catch(() => null);
+    return d?.ok ? d : { error: true };
+  } catch { return { offline: true }; }
+}
+
 export async function sendBooking(id, body) {
   try {
     const r = await fetch(`${API}/public/booking/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

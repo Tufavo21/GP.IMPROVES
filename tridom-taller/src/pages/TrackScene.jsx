@@ -152,9 +152,78 @@ function Done() {
   );
 }
 
+// 4 · Esperando pieza: capó abierto, el mecánico mira el reloj de arena y por la ventana pasa el camión de reparto.
+function AwaitingPart() {
+  return (
+    <>
+      <Backdrop tint="#fff8e8" />
+      <rect x="28" y="26" width="132" height="70" rx="5" fill="#fff" stroke={INK} strokeWidth="2.5" />
+      <svg x="30" y="28" width="128" height="66" viewBox="0 0 128 66">
+        <rect width="128" height="66" fill="var(--blue-100)" />
+        <path d="M0 52H128" stroke={INK} strokeWidth="2" />
+        <path d="M0 58H128" stroke="var(--grid)" strokeWidth="2" strokeDasharray="8 6" />
+        <g className="truck">
+          <rect x="-58" y="22" width="34" height="26" rx="2" fill="#fff" stroke={INK} strokeWidth="2" />
+          <path d="M-24 30H-12L-6 38V48H-24Z" fill={BLUE} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <rect x="-50" y="29" width="14" height="10" rx="1" fill={AMBER} stroke={INK} strokeWidth="1.2" />
+          <circle cx="-46" cy="49" r="5" fill={INK} /><circle cx="-12" cy="49" r="5" fill={INK} />
+        </g>
+      </svg>
+      <path d="M94 96V104M60 96V104" stroke={INK} strokeWidth="2" />
+      <Car x={100} y={118} />
+      <g transform="translate(100 118)"><g className="hood"><path d="M148 28 L168 -4 L194 22 L186 30 Z" fill="#fff" stroke={INK} strokeWidth="2" strokeLinejoin="round" /></g></g>
+      <Mechanic>
+        <Arm d="M324 142 L312 156" />
+        <Hand x={311} y={158} />
+        <g className="arm-up"><Arm d="M346 142 L356 128" /><Hand x={358} y={125} /></g>
+      </Mechanic>
+      <g transform="translate(335 84)">
+        <g className="hourglass">
+          <path d="M-9 -12H9L1 0L9 12H-9L-1 0Z" fill="#fff" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M-4 9H4L0 4Z" fill={AMBER} />
+        </g>
+      </g>
+    </>
+  );
+}
+
+// 5 · Esperando aprobación: el presupuesto viaja como un sobre al móvil del cliente, que lo tiene que aprobar.
+function AwaitingApproval() {
+  return (
+    <>
+      <Backdrop tint="#fff8e8" />
+      <g transform="translate(86 32)">
+        <rect width="46" height="76" rx="9" fill="#fff" stroke={INK} strokeWidth="2.5" />
+        <rect x="6" y="12" width="34" height="48" rx="3" fill="var(--blue-100)" />
+        <text x="23" y="44" textAnchor="middle" fontSize="26" fontWeight="700" fill={INK} fontFamily="var(--font-sign)">€</text>
+        <circle className="ping" cx="38" cy="8" r="7" fill="#d64545" stroke="#fff" strokeWidth="2" />
+        <path d="M18 68H28" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      </g>
+      <g className="envelope">
+        <rect x="-10" y="-7" width="20" height="14" rx="2" fill="#fff" stroke={INK} strokeWidth="2" />
+        <path d="M-10 -7L0 2L10 -7" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      </g>
+      <Car x={30} y={118} />
+      <Mechanic>
+        <Arm d="M324 142 L312 150" />
+        <g transform="translate(296 124)">
+          <rect width="26" height="34" rx="3" fill="#fff" stroke={INK} strokeWidth="2" />
+          <rect x="8" y="-3" width="10" height="6" rx="2" fill={INK} />
+          <path d="M5 12H21M5 18H21M5 24H15" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+        </g>
+        <Hand x={313} y={151} />
+        <Arm d="M346 142 L354 160" />
+        <Hand x={354} y={161} />
+      </Mechanic>
+    </>
+  );
+}
+
 const SCENES = {
   received: { Scene: Waiting, label: 'Dibujo de tu coche aparcado dentro del taller, esperando turno.', caption: 'Tu coche está aparcado dentro del taller, a salvo y esperando turno.' },
   in_progress: { Scene: Working, label: 'Dibujo de tu coche subido al elevador con un mecánico trabajando en él.', caption: 'Un mecánico está trabajando en tu coche ahora mismo.' },
+  awaiting_part: { Scene: AwaitingPart, label: 'Dibujo de tu coche con el capó abierto mientras llega una pieza en un camión.', caption: 'Estamos esperando una pieza. En cuanto llegue seguimos con tu coche.' },
+  awaiting_approval: { Scene: AwaitingApproval, label: 'Dibujo de un presupuesto que viaja como un sobre al móvil del cliente para que lo apruebe.', caption: 'Te hemos enviado el presupuesto. Cuando lo apruebes seguimos con la reparación.' },
   finished: { Scene: Done, label: 'Dibujo de tu coche reluciente con el mecánico satisfecho.', caption: 'Revisado y listo. Tu coche te está esperando.' },
 };
 

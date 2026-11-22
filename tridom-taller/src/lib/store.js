@@ -17,7 +17,7 @@ const persist = (queue) => {
   }
 };
 
-let state = { status: 'boot', role: null, workshop: null, undoSeconds: 10, server: [], appointments: [], queue: load(), online: true, undo: null, toast: null, loaded: false };
+let state = { status: 'boot', role: null, workshop: null, undoSeconds: 10, server: [], appointments: [], agendaToday: null, queue: load(), online: true, undo: null, toast: null, loaded: false };
 const subs = new Set();
 const set = (patch) => { state = { ...state, ...patch }; subs.forEach((f) => f()); };
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
@@ -47,7 +47,7 @@ export async function refresh() {
     if (r.status === 401) { writeJson(SKEY, null); writeJson(VKEY, null); set({ status: 'login', role: null }); return; }
     if (r.ok) { writeJson(VKEY, r.visits); set({ server: r.visits, online: true, loaded: true }); }
     const ap = await get('/appointments').catch(() => null);
-    if (ap?.ok) set({ appointments: ap.appointments });
+    if (ap?.ok) set({ appointments: ap.appointments, agendaToday: ap.today });
   } catch (e) { if (e instanceof NetworkError) set({ online: false }); }
 }
 

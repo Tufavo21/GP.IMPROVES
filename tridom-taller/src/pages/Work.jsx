@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Btn, Plate, StateChip, UndoBar, Wordmark } from '../components.jsx';
+import { Btn, Plate, Prefs, StateChip, UndoBar, Wordmark } from '../components.jsx';
 import { applyQueue, arriveAppointment, dismissAppointment, logout, setEta, tap, useStore } from '../lib/store.js';
+import { STATE_LABEL, WAITING } from '../../shared/rules.js';
 import NewVisit from './NewVisit.jsx';
 import { Mail, Settings, Summary } from './Owner.jsx';
 
@@ -24,6 +25,7 @@ function MailLine({ v }) {
 function Car({ v }) {
   const done = v.state === 'finished';
   const prog = v.state === 'in_progress';
+  const waiting = WAITING.includes(v.state);
   const sub = [[v.make, v.model].filter(Boolean).join(' '), v.email, `Entró a las ${hhmm(v.receivedAt)}`].filter(Boolean);
   return (
     <li className="car" data-state={v.state}>
@@ -50,38 +52,73 @@ function Car({ v }) {
       )}
       <div className="acts">
         <button type="button" className="act" data-next={!prog && !done} data-done={prog || done} disabled={prog || done} onClick={() => tap(v, 'in_progress')}>
-          {prog || done ? '✓ En curso' : 'En curso'}
+          {prog || done ? '✓ En curso' : waiting ? 'Reanudar' : 'En curso'}
         </button>
-        <button type="button" className="act" data-next={prog} data-done={done} disabled={done} onClick={() => tap(v, 'finished')}>
+        <button type="button" className="act" data-next={prog || waiting} data-done={done} disabled={done} onClick={() => tap(v, 'finished')}>
           {done ? '✓ Finalizado' : 'Finalizado'}
         </button>
       </div>
+      {!done && (
+        <div className="acts acts--wait" role="group" aria-label="Poner el coche en espera">
+          {WAITING.map((k) => (
+            <button key={k} type="button" className="act act--wait" data-done={v.state === k} disabled={v.state === k} onClick={() => tap(v, k)}>
+              {v.state === k ? '✓ ' : ''}{STATE_LABEL[k]}
+            </button>
+          ))}
+        </div>
+      )}
       <MailLine v={v} />
     </li>
   );
 }
 
-// Citas pedidas por el cliente desde la web del taller, a la espera de que llegue el coche.
-function Appointments() {
-  const { appointments } = useStore();
-  const [confirm, setConfirm] = useState(null);
-  if (!appointments.length) return null;
+// Agenda: citas que pidió el cliente desde la web del taller, a la espera de que llegue el coche.
+const dayLabel = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+
+function ApptCard({ a, showDay, late, confirm, setConfirm }) {
   return (
-    <section className="card appts" aria-label="Citas pendientes">
-      <h2>Citas pendientes ({appointments.length})</h2>
-      <ul className="cars">
-        {appointments.map((a) => (
-          <li key={a.id} className="car appt">
-            <div className="car-top"><Plate value={a.plate} /><span className="hint">{hhmm(a.createdAt)}</span></div>
-            <p className="car-sub"><span><strong>{a.name}</strong></span>{a.phone && <span><a href={`tel:${a.phone.replace(/[^\d+]/g, '')}`}>{a.phone}</a></span>}<span>{a.email}</span></p>
-            <p className="car-reason"><b>Motivo:</b> {a.problem}</p>
-            <div className="acts">
-              <button type="button" className="act" data-next="true" onClick={() => arriveAppointment(a)}>Ha llegado</button>
-              <button type="button" className="act" onClick={() => (confirm === a.id ? (setConfirm(null), dismissAppointment(a)) : setConfirm(a.id))}>{confirm === a.id ? 'Pulsa otra vez' : 'Descartar'}</button>
-            </div>
-          </li>
-        ))}
-      </ul>
+    <li className="car appt" data-late={late || undefined}>
+      <div className="car-top">
+        <div className="appt-when">
+          {a.slotTime ? <strong className="appt-time">{a.slotTime}</strong> : <span className="hint">Sin hora</span>}
+          {showDay && a.slotDay && <span className="hint">{dayLabel(a.slotDay)}</span>}
+          {late && <span className="appt-late">No llegó</span>}
+        </div>
+        <Plate value={a.plate} />
+      </div>
+      <p className="car-sub"><span><strong>{a.name}</strong></span>{a.phone && <span><a href={`tel:${a.phone.replace(/[^\d+]/g, '')}`}>{a.phone}</a></span>}<span>{a.email}</span></p>
+      <p className="car-reason"><b>Motivo:</b> {a.problem}</p>
+      <div className="acts">
+        <button type="button" className="act" data-next="true" onClick={() => arriveAppointment(a)}>Ha llegado</button>
+        <button type="button" className="act" onClick={() => (confirm === a.id ? (setConfirm(null), dismissAppointment(a)) : setConfirm(a.id))}>{confirm === a.id ? 'Pulsa otra vez' : 'Descartar'}</button>
+      </div>
+    </li>
+  );
+}
+
+function Appointments() {
+  const { appointments, agendaToday } = useStore();
+  const [confirm, setConfirm] = useState(null);
+  const [more, setMore] = useState(false);
+  if (!appointments.length) return null;
+  const today = agendaToday || new Date().toISOString().slice(0, 10);
+  const late = appointments.filter((a) => a.slotDay && a.slotDay < today);
+  const now = appointments.filter((a) => a.slotDay === today);
+  const next = appointments.filter((a) => a.slotDay && a.slotDay > today);
+  const none = appointments.filter((a) => !a.slotDay);
+  const list = (items, props = {}) => <ul className="cars">{items.map((a) => <ApptCard key={a.id} a={a} confirm={confirm} setConfirm={setConfirm} {...props} />)}</ul>;
+  return (
+    <section className="card appts" aria-label="Agenda de citas">
+      <h2>Agenda de hoy ({now.length})</h2>
+      {now.length ? list(now) : <p className="hint">Hoy no hay citas con hora.</p>}
+      {late.length > 0 && <><h3 className="appt-h">Sin llegar de días anteriores ({late.length})</h3>{list(late, { showDay: true, late: true })}</>}
+      {none.length > 0 && <><h3 className="appt-h">Sin hora ({none.length})</h3>{list(none)}</>}
+      {next.length > 0 && (
+        <>
+          <button type="button" className="more" onClick={() => setMore((m) => !m)} aria-expanded={more}>{more ? 'Ocultar' : 'Ver'} próximas citas ({next.length})</button>
+          {more && list(next, { showDay: true })}
+        </>
+      )}
     </section>
   );
 }
@@ -122,17 +159,16 @@ export default function Work() {
         <span className="who"><strong>{workshop?.name}</strong>{owner ? ' · Dueño' : ' · Mecánico'}</span>
         <span className="grow" />
         <span className="net" data-off={offline} role="status">{!online ? `Sin conexión${queue.length ? ` · ${queue.length} pendientes` : ''}` : queue.length ? `Enviando ${queue.length}…` : 'Conectado'}</span>
+        <Prefs />
         <Btn variant="ghost sm" onClick={logout}>Salir</Btn>
       </header>
-      {owner && (
-        <nav className="tabs" role="tablist" aria-label="Secciones">
-          {[['today', 'Hoy'], ['mail', 'Envíos'], ['summary', 'Resumen'], ['settings', 'Ajustes']].map(([k, l]) => <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
-        </nav>
-      )}
+      <nav className="tabs" role="tablist" aria-label="Secciones">
+        {[['today', 'Hoy'], ['mail', 'Envíos'], ['summary', 'Resumen'], ...(owner ? [['settings', 'Ajustes']] : [])].map(([k, l]) => <button key={k} type="button" role="tab" className="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
+      </nav>
       <main>
         {tab === 'today' && <Today />}
-        {owner && tab === 'mail' && <Mail />}
-        {owner && tab === 'summary' && <Summary />}
+        {tab === 'mail' && <Mail />}
+        {tab === 'summary' && <Summary />}
         {owner && tab === 'settings' && <Settings />}
       </main>
       <UndoBar />

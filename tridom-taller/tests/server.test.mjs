@@ -2,7 +2,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -74,12 +74,19 @@ test('aislamiento: cada taller solo ve sus coches y sus clientes', async () => {
   assert.notEqual(workshopDb(a.id), workshopDb(b.id));
 });
 
-test('roles: el mecánico no entra en ajustes, envíos ni tiempos; el dueño sí', async () => {
+test('roles: el mecánico ve resumen y envíos; ajustes, Excel y claves son solo del dueño', async () => {
   resetLimits();
   const s = await shop('Taller Roles');
-  for (const p of ['/owner/settings', '/owner/mail', '/owner/stats', '/owner/export.xlsx']) assert.equal((await call('GET', p, null, s.mech)).status, 403, p);
+  // Todo el equipo ve el resumen de coches y el registro de envíos (con el correo del cliente tapado).
+  for (const p of ['/owner/mail', '/owner/stats', '/owner/period?p=month']) assert.equal((await call('GET', p, null, s.mech)).status, 200, p);
+  await call('POST', '/visits', { plate: '1470LMN', email: 'cliente.largo@example.com' }, s.mech);
+  const log = await json(await call('GET', '/owner/mail', null, s.mech));
+  assert.ok(log.mail.length >= 1 && log.mail.every((m) => !m.toEmail.includes('cliente.largo')));
+  // Lo que cambia cosas o enseña datos del taller sigue siendo solo del dueño.
+  for (const p of ['/owner/settings', '/owner/export.xlsx', '/owner/weekly-preview', '/owner/summary-preview']) assert.equal((await call('GET', p, null, s.mech)).status, 403, p);
   assert.equal((await call('PATCH', '/owner/settings', { phone: '961000000' }, s.mech)).status, 403);
-  for (const p of ['/owner/settings', '/owner/mail', '/owner/stats']) assert.equal((await call('GET', p, null, s.owner)).status, 200, p);
+  for (const p of ['/owner/keys/mechanic', '/owner/sheet/sync', '/owner/weekly/send']) assert.equal((await call('POST', p, {}, s.mech)).status, 403, p);
+  for (const p of ['/owner/settings', '/owner/mail', '/owner/stats', '/owner/period?p=year']) assert.equal((await call('GET', p, null, s.owner)).status, 200, p);
   assert.equal((await call('GET', '/admin/workshops', null, s.owner)).status, 403);
 });
 
@@ -295,7 +302,7 @@ test('periodos: hoy, mensual y anual, cada uno comparado con el anterior hasta l
   assert.equal(y.buckets.length, 11); assert.equal(y.buckets.find((b) => b.key === '2026-03').received, 1); assert.equal(y.open.pending, 1);
   assert.equal(report.periodStats(s.id, 'basura', now).period, 'day'); // periodo desconocido: cae en «hoy»
   assert.equal((await call('GET', '/owner/period?p=month', null, s.owner)).status, 200);
-  assert.equal((await call('GET', '/owner/period?p=month', null, s.mech)).status, 403);
+  assert.equal((await call('GET', '/owner/period?p=month', null, s.mech)).status, 200); // el mecánico también ve el resumen
 });
 
 test('sesión larga: el mecánico no pierde la entrada, se renueva con el uso y se puede cortar', async () => {
@@ -335,7 +342,7 @@ test('citas del cliente: se piden desde otra web, llegan al mecánico y se convi
   resetLimits(); await drain();
   const s = await shop('Taller Citas');
   const other = await shop('Taller Ajeno Citas');
-  await call('PATCH', '/owner/settings', { phone: '961 111 222' }, s.owner);
+  await call('PATCH', '/owner/settings', { phone: '961 111 222', slotsOn: false }, s.owner);
   const url = `${base}/api/public/booking/${s.id}`;
   const body = { name: 'Ana Pérez', plate: '1234 BCD', email: 'ana@example.com', phone: '600 123 456', problem: 'No me va el aire acondicionado', consent: true, website: '', elapsed: 5000 };
   const post = (b, w = s.id) => fetch(`${base}/api/public/booking/${w}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://tallerjuan.example' }, body: JSON.stringify(b) });
@@ -391,6 +398,127 @@ test('citas del cliente: se piden desde otra web, llegan al mecánico y se convi
   resetLimits();
   for (let i = 0; i < 5; i += 1) await post({ ...body, email: `x${i}@example.com`, plate: '5555BCD' });
   assert.equal((await post({ ...body, email: 'x9@example.com', plate: '5555BCD' })).status, 429);
+  resetLimits(); await drain();
+});
+
+test('esperando pieza y aprobación: se puede parar y reanudar, avisa al cliente y se deshace bien', async () => {
+  resetLimits(); await drain();
+  const s = await shop('Taller Espera');
+  const id = (await json(await call('POST', '/visits', { plate: '1357BCD', email: 'esp@example.com' }, s.mech))).visit.id;
+  const st = (state) => call('POST', `/visits/${id}/state`, { state }, s.mech);
+  assert.equal((await st('awaiting_part')).status, 200); // directo desde «en el taller»
+  assert.equal((await st('basura')).status, 400);
+  assert.equal((await st('in_progress')).status, 200); // reanudar
+  assert.equal((await st('awaiting_approval')).status, 200);
+  assert.equal((await st('awaiting_part')).status, 200); // de una espera a otra
+  assert.equal((await st('finished')).status, 200);
+  assert.equal((await st('awaiting_part')).status, 409); // lo finalizado no vuelve atrás
+  await mail.processOutbox(Date.now() + 15_000);
+  const by = (k) => sent.filter((m) => m.kind === k);
+  assert.match(by('awaiting_part')[0].subject, /esperando una pieza/); assert.match(by('awaiting_part')[0].text, /Hasta que llegue/);
+  assert.match(by('awaiting_approval')[0].subject, /aprobación del presupuesto/);
+  assert.equal(by('awaiting_part').length, 1); // el segundo aviso igual, a los pocos minutos, no se repite
+  assert.deepEqual(sent.map((m) => m.kind), ['received', 'awaiting_part', 'in_progress', 'awaiting_approval', 'finished']);
+  // El cliente ve en su enlace que está esperando pieza (y desde cuándo).
+  const w2 = (await json(await call('POST', '/visits', { plate: '2468BCD', email: 'esp2@example.com' }, s.mech))).visit.id;
+  await call('POST', `/visits/${w2}/state`, { state: 'in_progress' }, s.mech); await call('POST', `/visits/${w2}/state`, { state: 'awaiting_part' }, s.mech);
+  const tr = await json(await call('GET', `/public/track/${mail.trackToken(s.id, w2)}`));
+  assert.equal(tr.state, 'awaiting_part'); assert.ok(tr.stateAt); assert.ok(tr.inProgressAt);
+  // Deshacer: vuelve al estado anterior y las horas se recalculan (no se pierde el «en curso» real).
+  assert.equal((await call('POST', `/visits/${w2}/undo`, {}, s.mech)).status, 200);
+  let cur = (await json(await call('GET', '/visits', null, s.mech))).visits.find((v) => v.id === w2);
+  assert.equal(cur.state, 'in_progress'); assert.ok(cur.inProgressAt);
+  assert.equal((await call('POST', `/visits/${w2}/undo`, {}, s.mech)).status, 200);
+  cur = (await json(await call('GET', '/visits', null, s.mech))).visits.find((v) => v.id === w2);
+  assert.equal(cur.state, 'received'); assert.equal(cur.inProgressAt, null);
+  // Los textos de los estados nuevos se pueden editar y las plantillas viejas (solo 3) siguen valiendo.
+  const g = await json(await call('GET', '/owner/settings', null, s.owner));
+  assert.ok(g.settings.templates.awaiting_part && g.settings.templates.awaiting_approval);
+  assert.equal((await call('PATCH', '/owner/settings', { templates: { received: g.settings.templates.received, in_progress: g.settings.templates.in_progress, finished: g.settings.templates.finished } }, s.owner)).status, 200);
+  await drain();
+});
+
+test('migración: una base anterior a los estados de espera se reconstruye sin perder coches', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const dbm = await import('../server/db.js');
+  const dir = join(process.env.DATA_DIR, 'w', 'baseantigua01');
+  mkdirSync(dir, { recursive: true });
+  const old = new DatabaseSync(join(dir, 'data.db'));
+  old.exec(`CREATE TABLE visits (id TEXT PRIMARY KEY, plate TEXT NOT NULL, email TEXT NOT NULL, make TEXT, model TEXT, state TEXT NOT NULL CHECK (state IN ('received','in_progress','finished')), eta TEXT, photo INTEGER NOT NULL DEFAULT 0, received_at TEXT NOT NULL, in_progress_at TEXT, finished_at TEXT, created_by TEXT); CREATE INDEX visits_plate ON visits (plate);`);
+  old.prepare("INSERT INTO visits (id, plate, email, make, model, state, eta, photo, received_at, in_progress_at, finished_at, created_by) VALUES ('11111111-1111-4111-8111-111111111111', '9999ZZZ', 'v@example.com', 'Seat', 'Leon', 'in_progress', NULL, 0, '2026-01-01T10:00:00Z', '2026-01-01T11:00:00Z', NULL, 'mechanic')").run();
+  old.close();
+  const db = dbm.workshopDb('baseantigua01'); // al abrirla se migra
+  const rows = db.prepare('SELECT * FROM visits').all();
+  assert.equal(rows.length, 1); assert.equal(rows[0].plate, '9999ZZZ'); assert.equal(rows[0].in_progress_at, '2026-01-01T11:00:00Z');
+  assert.ok('problem' in rows[0] && 'customer_name' in rows[0]); // columnas de las citas
+  db.prepare("UPDATE visits SET state = 'awaiting_part'").run(); // ya admite el estado nuevo
+  assert.equal(db.prepare('SELECT state FROM visits').get().state, 'awaiting_part');
+  assert.throws(() => db.prepare("UPDATE visits SET state = 'inventado'").run()); // y sigue protegiendo el resto
+  assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'visits_plate'").get()); // índice recreado
+});
+
+test('citas con día y hora: huecos cada 15 min, plazas por hueco, festivos, antelación y verano', async () => {
+  resetLimits(); await drain();
+  const sched = await import('../server/schedule.js');
+  const appts = await import('../server/appointments.js');
+  const s = await shop('Taller Huecos');
+  const now = Date.parse('2026-11-20T09:00:00Z'); // viernes 10:00 en Madrid
+  const body = (n, slot, extra = {}) => ({ name: `Cliente ${n}`, plate: `${1000 + n}BCD`, email: `h${n}@example.com`, problem: 'Revisión general del coche', consent: true, website: '', elapsed: 5000, slot, ...extra });
+  const mon = (time) => ({ date: '2026-11-23', time });
+  // Hora de pared del taller → UTC, con horario de invierno y de verano.
+  assert.equal(new Date(sched.zonedToUtc('2026-11-20', '09:00')).toISOString(), '2026-11-20T08:00:00.000Z');
+  assert.equal(new Date(sched.zonedToUtc('2026-07-15', '09:00')).toISOString(), '2026-07-15T07:00:00.000Z');
+  // Huecos: lunes a viernes, mañana y tarde, de 15 en 15; fin de semana cerrado; hoy solo con 1 h de antelación.
+  const av = sched.availability(s.id, '2026-11-20', 7, now);
+  const day = (d) => av.days.find((x) => x.date === d);
+  assert.equal(av.slotMinutes, 15); assert.equal(av.today, '2026-11-20');
+  assert.equal(day('2026-11-20').slots[0].time, '11:00'); // 10:00 + 60 min
+  assert.deepEqual([day('2026-11-21').slots.length, day('2026-11-22').slots.length], [0, 0]);
+  assert.equal(day('2026-11-23').slots.length, 34); // 20 por la mañana + 14 por la tarde
+  assert.equal(day('2026-11-23').slots[0].time, '08:30'); assert.equal(day('2026-11-23').slots[20].time, '15:30');
+  assert.ok(day('2026-11-23').slots.every((x) => x.free === 1));
+  // Una cita ocupa su hueco; otro cliente no puede cogerlo y el hueco sale lleno.
+  assert.equal(appts.submitBooking(s.id, body(1, mon('09:15')), now).ok, true);
+  assert.equal(appts.submitBooking(s.id, body(2, mon('09:15')), now).error, 'slot_taken');
+  assert.equal(sched.availability(s.id, '2026-11-23', 1, now).days[0].slots.find((x) => x.time === '09:15').free, 0);
+  assert.equal(appts.submitBooking(s.id, body(2, mon('09:30')), now).ok, true); // el siguiente hueco sí
+  // Huecos inválidos: fin de semana, fuera de la rejilla de 15 min, pasado, demasiado lejos, dentro de la antelación mínima.
+  for (const bad of [{ date: '2026-11-21', time: '10:00' }, mon('09:10'), mon('14:00'), { date: '2026-11-19', time: '09:00' }, { date: '2027-03-02', time: '09:00' }, { date: '2026-11-20', time: '10:30' }, { date: 'x', time: 'y' }]) {
+    assert.ok(['slot_invalid', 'validation'].includes(appts.submitBooking(s.id, body(3, bad), now).error), JSON.stringify(bad));
+  }
+  assert.equal(appts.submitBooking(s.id, body(3, { date: '2026-11-20', time: '11:00' }), now).ok, true); // justo con 1 h de antelación
+  assert.equal(appts.submitBooking(s.id, body(4, null), now).error, 'validation'); // con horario activo, el hueco es obligatorio
+  // Ajustes del dueño: 2 coches por hueco, huecos de 30 min y un festivo.
+  const ok = await call('PATCH', '/owner/settings', { slotCapacity: 2, slotMinutes: 30, closedDates: ['2026-11-24'] }, s.owner); assert.equal(ok.status, 200);
+  const av2 = sched.availability(s.id, '2026-11-23', 3, now);
+  assert.equal(av2.days[0].slots.length, 17); assert.equal(av2.days[1].slots.length, 0); // martes festivo
+  assert.equal(av2.days[0].slots.find((x) => x.time === '09:30').free, 1); // 2 plazas, 1 ocupada por la cita de antes
+  assert.equal(appts.submitBooking(s.id, body(5, mon('09:30')), now).ok, true);
+  assert.equal(appts.submitBooking(s.id, body(6, mon('09:30')), now).error, 'slot_taken'); // ya hay 2
+  // Descartar una cita libera su hueco, y el mecánico las ve ordenadas por día y hora.
+  const list = appts.listAppointments(s.id, now);
+  assert.equal(list.today, '2026-11-20');
+  assert.deepEqual(list.appointments.map((a) => `${a.slotDay} ${a.slotTime}`), ['2026-11-20 11:00', '2026-11-23 09:15', '2026-11-23 09:30', '2026-11-23 09:30']);
+  assert.equal(appts.dismissAppointment(s.id, list.appointments[2].id, now).dismissed, true);
+  assert.equal(appts.submitBooking(s.id, body(6, mon('09:30')), now).ok, true);
+  // Validación de los ajustes: nada inventado.
+  for (const bad of [{ slotMinutes: 7 }, { slotCapacity: 0 }, { maxDaysAhead: 500 }, { schedule: { 1: [['09:00', '08:00']] } }, { schedule: { 1: [['9:00', '10:00']] } }, { closedDates: ['mañana'] }, { slotsOn: 'si' }]) {
+    assert.equal((await call('PATCH', '/owner/settings', bad, s.owner)).status, 422, JSON.stringify(bad));
+  }
+  // Sin horario activo, se puede pedir cita sin elegir hueco (como antes).
+  await call('PATCH', '/owner/settings', { slotsOn: false }, s.owner);
+  assert.equal(appts.submitBooking(s.id, body(7, null), now).ok, true);
+  // Por la API pública (otra web): datos del taller y huecos.
+  await call('PATCH', '/owner/settings', { slotsOn: true, slotCapacity: 1, slotMinutes: 15, closedDates: [] }, s.owner);
+  const info = await json(await fetch(`${base}/api/public/booking/${s.id}`)); assert.equal(info.slotsOn, true); assert.equal(info.slotMinutes, 15);
+  const slots = await fetch(`${base}/api/public/booking/${s.id}/slots?days=10`);
+  assert.equal(slots.status, 200); assert.equal(slots.headers.get('access-control-allow-origin'), '*');
+  const sj = await json(slots); assert.equal(sj.ok, true); assert.ok(sj.days.length >= 1 && sj.days.length <= 10); assert.ok(sj.days.some((d) => d.slots.length > 0));
+  assert.equal((await fetch(`${base}/api/public/booking/${s.id}/slots?from=basura&days=999`)).status, 200); // parámetros raros: no revienta
+  // Confirmación por correo con el día y la hora.
+  await mail.processOutbox(Date.now() + 5000);
+  const conf = sent.find((m) => m.kind === 'appointment' && /lunes, 23 de noviembre|lunes 23 de noviembre/.test(m.subject));
+  assert.ok(conf, sent.map((m) => m.subject).join(' | ')); assert.match(conf.text, /está confirmada/); assert.match(conf.text, /a las 09:15/);
   resetLimits(); await drain();
 });
 
