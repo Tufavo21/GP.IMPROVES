@@ -137,6 +137,7 @@ Con Supabase: aplicar `supabase/migrations/0002_panel_mejoras.sql` y volver a de
 - **Service worker:** solo en `/panel`. En el resto de la web se retira cualquier copia vieja que quedara en el móvil.
 - **Reserva de demo «en un minuto»:** nombre, taller, móvil, día y hora (el correo es opcional) contra la API de citas de `tridom-taller` (`VITE_BOOKING_API` y `VITE_BOOKING_ID`, ver `.env.example`). En producción, el origen de la API se añade solo al `connect-src` de `dist/_headers` al compilar.
   Horario del «taller» de Tridom (en su Ajustes → «Citas: día y hora»): de lunes a viernes, de 09:00 a 19:00, una reunión cada 30 minutos y una por hueco (el último hueco es a las 18:30).
+- **Cada reserva te llega por correo:** el «taller» de Tridom en `tridom-taller` avisa al «Correo del dueño» (Resumen diario en Ajustes) con el nombre, el taller, el móvil, el correo y la hora. Hay que dejar ese correo escrito y la casilla «Avisarme por correo cuando llegue una cita» marcada. Para que el correo salga de verdad a cualquier dirección hace falta un dominio verificado en Resend.
 - **Sección del cliente:** tres botones (Recibido · En curso · Finalizado) cambian el móvil de ejemplo; ya no hay scroll fijado.
 - **«Hecho en Valencia»:** la foto y el botón abren Google Maps en la zona del Mercado de Colón.
 - **Botón de WhatsApp:** aparece cuando se define `VITE_WHATSAPP`.

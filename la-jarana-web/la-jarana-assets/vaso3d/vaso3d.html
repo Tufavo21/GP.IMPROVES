@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaso La Jarana 3D</title>
+<style>
+  :root { --cielo: #74ACE5; --blanco: #ffffff; --tinta: #1B2733; }
+  html, body { margin: 0; background: radial-gradient(120% 90% at 50% 30%, #ffffff 0%, #d9eaf9 45%, var(--cielo) 100%) fixed; font-family: Inter, system-ui, sans-serif; color: var(--tinta); }
+  /* Sección "pineada": el vaso se queda fijo mientras se hace scroll y se va llenando */
+  .pour { height: 400vh; position: relative; }
+  .sticky { position: sticky; top: 0; height: 100vh; }
+  #vaso { position: absolute; inset: 0; }
+  .hint { position: absolute; bottom: 22px; width: 100%; text-align: center; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; pointer-events: none; }
+  .pct { position: absolute; top: 24px; right: 28px; font-weight: 700; font-size: 14px; opacity: .55; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<section class="pour">
+  <div class="sticky">
+    <div id="vaso"></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="hint">Haz scroll para servirte una · arrastra para girar</div>
+  </div>
+</section>
+<script type="module">
+  import { mountVaso } from './vaso3d.js';
+  const vaso = mountVaso(document.getElementById('vaso'), { texture: './vaso_textura_cian.png' });
+  const sec = document.querySelector('.pour'), pct = document.getElementById('pct');
+  const onScroll = () => {
+    const r = sec.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    vaso.setFill(p);
+    pct.textContent = Math.round(p * 100) + '%';
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  window.__vaso = vaso;
+</script>
+</body>
+</html>

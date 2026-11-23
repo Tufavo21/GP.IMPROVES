@@ -107,6 +107,23 @@
         "--strictPort"
       ],
       "port": 4210
+    },
+    {
+      "name": "la-jarana-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "la-jarana-web/node_modules/vite/bin/vite.js",
+        "preview",
+        "la-jarana-web",
+        "--config",
+        "la-jarana-web/vite.config.js",
+        "--outDir",
+        "dist-test",
+        "--port",
+        "4220",
+        "--strictPort"
+      ],
+      "port": 4220
     }
   ]
 }

@@ -375,3 +375,15 @@ Sin fallos en el contador (DST), en el ciclo de vida 3D/MapLibre con StrictMode 
 - Generador: documento en flujo (crece), overflow-wrap anywhere + hyphens, clamp(); silueta SVG en tinta en pantalla y en la descarga; sello vectorial.
 - Instagram: @_lajarana en toda la web.
 - Móvil: scrollWidth = clientWidth en 360/390/1440 (overflow-x: clip en secciones: los sellos y pegatinas entraban a escala >1).
+
+### La Jarana · comunicados reales y publicación — 2026-11-22
+- PROMPT del zip: puntos 1-6 ya estaban en main (otra sesión); verificados con Playwright (390/360/1440). Añadida la og:image (logo + sello real, 1200×630).
+- Punto 7: el Worker manda la guía de estilo + 4-5 comunicados reales elegidos por afinidad al tema (`worker/src/fewshot.js`), como DATOS delimitados en el mensaje de usuario (no en systemInstruction), con topes de tamaño. La web publica solo `"publicar": true` (plugin virtual en vite.config.js; lo no publicado no entra en el bundle). PDF originales fuera de git (citan a personas reales).
+- Revisión Codex (código por stdin): 5 hallazgos; corregidos corpus en systemInstruction, import JSON compatible con Wrangler, parser de **…**, relleno de ejemplos y tope de contexto. La "fuente única" de publicación se mantiene doble a propósito (formato web + corpus real).
+
+### La Jarana · PROMPT 2222 (carrusel, merch, generador en 3 pasos, manda tu foto) — 2026-11-22
+- Comunicados: carrusel de los 3 últimos (scroll-snap, flechas, puntos, ←/→) + archivo completo (fecha + motivo) en modal; datos con "motivo" y "emisor"; publican los marcados con "publicar": true (8).
+- Merch: merch.json con 4 oficiales (Pegatinas con pestañas V1/V2) y 2 "Próximamente"; fuera bandera y bandana; 1/2/4 columnas.
+- Generador: 3 pasos (hecho + emisor → preguntas con chips → tono/extensión); Worker /preguntas y /redactar con esquema JSON, reintento, timeouts y filtro; texto editable (contentEditable plaintext-only) y pie fijo (sello + Mencken + "Comunicado creado por La Jarana") también en la descarga.
+- Manda tu foto: cliente re-codifica a JPEG ≤2560 px (sin EXIF); Worker+R2 con Turnstile, magic bytes, saneado estricto de JPEG, pendientes, correo con enlace firmado → página de confirmación → POST de un solo uso (nonce en KV), /admin con Access (JWT RS256 con iss/aud/exp) y fallo cerrado sin límites.
+- Codex (código por stdin): 11 hallazgos; corregidos los de moderación por GET, JWT, rutas/claves exactas, límites de cuerpo, fallo cerrado, limpieza de lotes y metadatos PNG/WebP. Probado en Node con R2/KV simulados y en Playwright (390/360/1440).

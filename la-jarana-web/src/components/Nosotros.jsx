@@ -49,17 +49,6 @@ export default function Nosotros() {
           </div>
         </div>
       </div>
-      <div className="wrap">
-        <div className="escudo">
-          <div className="escudo-slot" role="img" aria-label="Escudo de Rubielos de Mora (pendiente)">
-            <span>[FALTA ESCUDO RUBIELOS]</span>
-          </div>
-          <div>
-            <h3 className="display">Con el escudo por delante</h3>
-            <p className="lead">Rubielos de Mora en el pecho. La Jarana en la espalda. Por si alguien dudaba de dónde venimos.</p>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

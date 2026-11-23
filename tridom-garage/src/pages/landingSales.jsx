@@ -201,9 +201,9 @@ export function BookDemo({ fallback }) {
   const form = useRef(null);
   const set = (k) => (e) => { setV((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })); if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined })); };
 
-  useEffect(() => { if (enabled) getBookingInfo().then((r) => setInfo(r.ok && r.slotsOn ? r : null)); }, [enabled]);
+  useEffect(() => { if (enabled) getBookingInfo().then((r) => setInfo(r.ok ? r : null)); }, [enabled]);
   const loadSlots = () => getBookingSlots().then((r) => setSlots(r.days ? r : { failed: true }));
-  useEffect(() => { if (info) loadSlots(); }, [info]);
+  useEffect(() => { if (info?.slotsOn) loadSlots(); }, [info]);
 
   if (info === null) return fallback; // sin API de reservas: el formulario de contacto de siempre
 
@@ -214,14 +214,14 @@ export function BookDemo({ fallback }) {
     if (v.shop.trim().length < 2) er.shop = 'required';
     if (!PHONE.test(v.phone.trim())) er.phone = 'phone_format';
     if (v.email.trim() && !EMAIL.test(v.email.trim())) er.email = 'email_format'; // el correo es opcional
-    if (!slot) er.slot = 'slot_required';
+    if (info.slotsOn && !slot) er.slot = 'slot_required';
     if (!v.consent) er.consent = 'required';
     setErrors(er);
     if (Object.keys(er).length) { requestAnimationFrame(() => form.current?.querySelector('[aria-invalid="true"]')?.focus()); return; }
     setStatus('sending');
-    const r = await sendBooking({ mode: 'demo', name: v.name, shop: v.shop, phone: v.phone, email: v.email, consent: true, website: v.website, elapsed: Date.now() - opened.current, slot });
+    const r = await sendBooking({ mode: 'demo', name: v.name, shop: v.shop, phone: v.phone, email: v.email, consent: true, website: v.website, elapsed: Date.now() - opened.current, ...(info.slotsOn ? { slot } : {}) });
     if (r.offline) { setStatus('network'); return; }
-    if (r.status === 201) { setDone({ email: v.email.trim(), slot }); setStatus(null); return; }
+    if (r.status === 201) { setDone({ email: v.email.trim(), slot: info.slotsOn ? slot : null }); setStatus(null); return; }
     if (r.status === 409 && r.error === 'slot_taken') { setSlot(null); loadSlots(); setErrors({ slot: 'slot_taken' }); setStatus(null); return; }
     if (r.status === 422 && r.errors) { setErrors(Object.fromEntries(Object.entries(r.errors).map(([k, c]) => [k, ['required', 'phone_format', 'email_format'].includes(c) ? c : 'invalid']))); setStatus(null); return; }
     setStatus(r.status === 429 ? 'rate_limited' : 'generic');
@@ -241,7 +241,7 @@ export function BookDemo({ fallback }) {
         {done ? (
           <div className="form book-ok" role="status">
             <h3>{t('landing.book.okTitle')}</h3>
-            <p className="notice notice--ok">{done.email ? t('landing.book.ok', { email: done.email, when: when(done.slot, lang) }) : t('landing.book.okNoMail', { when: when(done.slot, lang) })}</p>
+            <p className="notice notice--ok">{!done.slot ? t('landing.book.okNoSlot') : done.email ? t('landing.book.ok', { email: done.email, when: when(done.slot, lang) }) : t('landing.book.okNoMail', { when: when(done.slot, lang) })}</p>
             <Btn variant="ghost" onClick={again}>{t('landing.book.again')}</Btn>
           </div>
         ) : (
@@ -255,10 +255,14 @@ export function BookDemo({ fallback }) {
               <Field label={t('landing.book.email')} optional error={errors.email}>{(a) => <input className="input" type="email" inputMode="email" autoComplete="email" value={v.email} onChange={set('email')} maxLength={254} {...a} />}</Field>
             </div>
 
-            {info === undefined || !slots ? <p className="hint" role="status">{t('landing.book.loading')}</p>
-              : slots.failed ? <p className="notice notice--error">{t('landing.book.failed')}</p>
-              : <SlotPicker data={slots} value={slot} onChange={(s) => { setSlot(s); if (errors.slot) setErrors((x) => ({ ...x, slot: undefined })); }} error={errors.slot} />}
-            {slot && <p className="notice notice--ok pick">{t('landing.book.pickChosen', { when: when(slot, lang) })}</p>}
+            {info?.slotsOn && (
+              <>
+                {!slots ? <p className="hint" role="status">{t('landing.book.loading')}</p>
+                  : slots.failed ? <p className="notice notice--error">{t('landing.book.failed')}</p>
+                  : <SlotPicker data={slots} value={slot} onChange={(s) => { setSlot(s); if (errors.slot) setErrors((x) => ({ ...x, slot: undefined })); }} error={errors.slot} />}
+                {slot && <p className="notice notice--ok pick">{t('landing.book.pickChosen', { when: when(slot, lang) })}</p>}
+              </>
+            )}
 
             <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label></div>
             <div className="field">

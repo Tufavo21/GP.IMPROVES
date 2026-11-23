@@ -238,7 +238,7 @@ export default {
       submit: 'Book my demo', sending: 'Booking…',
       pickTitle: 'Pick a day and time', pickNone: 'There are no free slots right now. Write to us or leave your details and we will call you.', pickChosen: 'Your demo: {when}',
       afternoon: 'Afternoon', slotsOf: '{min}-minute slots', loading: 'Loading free slots…', failed: 'We could not load the slots. Reload the page.',
-      okNoMail: 'Your demo is {when}. We will call the mobile number you gave us.', okTitle: 'Demo booked', ok: 'We have emailed {email}. Your demo is {when}. We will call that number.', again: 'Book another',
+      okNoMail: 'Your demo is {when}. We will call the mobile number you gave us.', okNoSlot: 'We have received your request. We will call the mobile number you gave us soon.', okTitle: 'Demo booked', ok: 'We have emailed {email}. Your demo is {when}. We will call that number.', again: 'Book another',
       wa: 'Prefer to write on WhatsApp?', waLabel: 'Message Tridom on WhatsApp', waText: 'Hello, I would like to see a demo of Tridom Automotive.',
     },
     band: { text: 'The panel and the customer view on this site run on a “Taller Demo” with fictional data.', cta: 'Open the demo panel', cta2: 'Open the customer view' },

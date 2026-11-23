@@ -267,6 +267,7 @@ function Calendar({ f, setF, errors }) {
     <div className="card">
       <h2>Citas: día y hora</h2>
       <label className="check"><input type="checkbox" checked={f.slotsOn} onChange={(e) => setF({ ...f, slotsOn: e.target.checked })} /><span>Los clientes eligen día y hora al pedir cita (ven los huecos libres)</span></label>
+      <label className="check"><input type="checkbox" checked={f.appointmentAlerts} onChange={(e) => setF({ ...f, appointmentAlerts: e.target.checked })} /><span>Avisarme por correo cuando llegue una cita nueva (al correo de «Resumen diario»)</span></label>
       <div className="row2">
         <Field label="Un coche cada…" error={errors.slotMinutes && ERR.invalid}>{(a) => <select className="input" value={f.slotMinutes} onChange={num('slotMinutes')} {...a}>{[5, 10, 15, 20, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} minutos</option>)}</select>}</Field>
         <Field label="Coches por hueco" error={errors.slotCapacity && ERR.invalid}>{(a) => <select className="input" value={f.slotCapacity} onChange={num('slotCapacity')} {...a}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</select>}</Field>
@@ -323,7 +324,7 @@ export function Settings() {
     e.preventDefault(); setSaved(null);
     const body = {
       phone: f.phone, hours: f.hours, replyTo: f.replyTo, ownerEmail: f.ownerEmail, summaryOn: f.summaryOn, summaryHour: Number(f.summaryHour),
-      weeklyOn: f.weeklyOn, weeklyDay: Number(f.weeklyDay), weeklyHour: Number(f.weeklyHour), staleDays: Number(f.staleDays),
+      appointmentAlerts: f.appointmentAlerts, weeklyOn: f.weeklyOn, weeklyDay: Number(f.weeklyDay), weeklyHour: Number(f.weeklyHour), staleDays: Number(f.staleDays),
       slotsOn: f.slotsOn, slotMinutes: Number(f.slotMinutes), slotCapacity: Number(f.slotCapacity), maxDaysAhead: Number(f.maxDaysAhead), minLeadMinutes: Number(f.minLeadMinutes),
       schedule: f.schedule, closedDates: f.closedText.split(/[\s,;]+/).filter(Boolean),
       sheetId: f.sheetId.trim(), templates: f.templates,

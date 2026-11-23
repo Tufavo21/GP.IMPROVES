@@ -70,6 +70,7 @@ function ownerSettings(wid) {
   return {
     phone: s.phone || '', hours: s.hours || '', replyTo: s.replyTo || '', ownerEmail: s.ownerEmail || '', summaryOn: !!s.summaryOn, summaryHour: s.summaryHour ?? 19,
     ...(({ slotsOn, slotMinutes, slotCapacity, maxDaysAhead, minLeadMinutes, schedule, closedDates }) => ({ slotsOn, slotMinutes, slotCapacity, maxDaysAhead, minLeadMinutes, schedule, closedDates }))(scheduleCfg(s)),
+    appointmentAlerts: s.appointmentAlerts ?? true,
     weeklyOn: s.weeklyOn ?? WEEKLY_DEFAULTS.weeklyOn, weeklyDay: s.weeklyDay ?? WEEKLY_DEFAULTS.weeklyDay, weeklyHour: s.weeklyHour ?? WEEKLY_DEFAULTS.weeklyHour, staleDays: s.staleDays ?? WEEKLY_DEFAULTS.staleDays,
     bookingUrl: `${CITAS_URL}/?taller=${wid}`,
     sheetId: s.sheetId || '', sheetStatus: s.sheetStatus || (s.sheetId ? 'pending' : 'off'), sheetSyncedAt: s.sheetSyncedAt || null, sheetError: s.sheetError || '',
@@ -179,7 +180,7 @@ async function shop(req, res, session, path, method, body) {
     const patch = {};
     for (const k of ['phone', 'hours']) if (body[k] !== undefined) patch[k] = cleanText(body[k], 120);
     for (const k of ['replyTo', 'ownerEmail']) if (body[k] !== undefined) patch[k] = body[k] === '' ? '' : normEmail(body[k]);
-    for (const k of ['summaryOn', 'summaryHour', 'weeklyOn', 'weeklyDay', 'weeklyHour', 'staleDays', 'slotsOn', 'slotMinutes', 'slotCapacity', 'maxDaysAhead', 'minLeadMinutes', 'schedule', 'closedDates', 'sheetId', 'templates']) if (body[k] !== undefined) patch[k] = body[k];
+    for (const k of ['summaryOn', 'summaryHour', 'appointmentAlerts', 'weeklyOn', 'weeklyDay', 'weeklyHour', 'staleDays', 'slotsOn', 'slotMinutes', 'slotCapacity', 'maxDaysAhead', 'minLeadMinutes', 'schedule', 'closedDates', 'sheetId', 'templates']) if (body[k] !== undefined) patch[k] = body[k];
     setSettings(workshopDb(wid), patch);
     return send(res, 200, { ok: true, settings: ownerSettings(wid) });
   }

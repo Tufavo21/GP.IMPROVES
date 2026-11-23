@@ -98,6 +98,20 @@ export function queueAppointmentMail(wid, appt, now = Date.now()) {
   return insertMail(db, { ...row, status: unsub ? 'skipped_unsub' : 'pending' });
 }
 
+// Aviso al dueño de que ha llegado una cita (o una demo desde la web): sale al momento, a su correo, con los datos completos.
+export function queueAppointmentAlert(wid, appt, now = Date.now()) {
+  const s = getSettings(workshopDb(wid));
+  if (!s.ownerEmail || s.appointmentAlerts === false) return null;
+  const w = getWorkshop(wid);
+  const when = appt.slotDay && appt.slotTime ? `${slotLong.format(new Date(`${appt.slotDay}T12:00:00Z`))} a las ${appt.slotTime}` : 'sin hora elegida';
+  const lines = appt.demo
+    ? ['Alguien ha reservado una demo desde la web.', '', `Cuándo: ${when}`, `Nombre: ${appt.name}`, `Taller: ${appt.shop}`, `Móvil: ${appt.phone}`, appt.email ? `Correo: ${appt.email}` : 'Correo: no lo ha dado']
+    : ['Un cliente ha pedido cita desde la web.', '', `Cuándo: ${when}`, `Nombre: ${appt.name}`, `Coche: ${formatPlate(appt.plate)}`, appt.phone ? `Móvil: ${appt.phone}` : 'Móvil: no lo ha dado', `Correo: ${appt.email}`, `Motivo: ${appt.problem}`];
+  lines.push('', `La verás en la agenda de ${w.name}.`);
+  const subject = appt.demo ? `Nueva demo: ${appt.shop} · ${when}` : `Nueva cita: ${formatPlate(appt.plate)} · ${when}`;
+  return queueSummary(wid, s.ownerEmail, subject, lines.join('\n'), now);
+}
+
 export function queueSummary(wid, to, subject, body, now = Date.now()) {
   return insertMail(workshopDb(wid), { id: randomUUID(), visit_id: null, event_id: null, kind: 'summary', to_email: to, subject, body, status: 'pending', created_at: iso(now), send_after: iso(now), error: null });
 }
@@ -142,7 +156,7 @@ async function deliver(wid, row, now) {
   const msg = {
     from: `"${w.name.replace(/["\r\n<>]/g, '')}" <${MAIL.from}>`, to: row.to_email, replyTo: settings.replyTo || undefined,
     subject: row.subject, text: `${row.body}${track ? `\n\nVer cómo va tu coche: ${track}` : ''}${link ? `\n\nNo quiero recibir más avisos: ${link}` : ''}`,
-    html: layout({ workshop: w.name, text: row.body, settings, link, track, reason: row.kind === 'appointment' ? `pediste una cita en ${w.name}` : undefined }), attachments,
+    html: layout({ workshop: w.name, text: row.body, settings, link, track, reason: row.kind === 'appointment' ? `pediste una cita en ${w.name}` : row.kind === 'summary' ? `eres el responsable de ${w.name} en Tridom` : undefined }), attachments,
     headers: link ? { 'List-Unsubscribe': `<${link}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined,
   };
   if (sender) return sender(msg, row, wid);

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "2026-09-14-tardeo-gracias",
+    "publicar": true,
+    "fecha": "14 de septiembre",
+    "motivo": "Agradecimientos y convocatoria del IV Tardeo",
+    "emisor": "La Jarana",
+    "titular": "LA JARANA, EN SU INCANSABLE AFÁN DE HACER RUBIELOS GRANDE OTRA VEZ, VIENE A DISPONER, PARA CUANTOS AQUELLOS INTERESE, LO SIGUIENTE:",
+    "puntos": [
+      {
+        "texto": "Que agradece la asistencia a todas las personas que nos acompañaron durante la tarde del sábado.",
+        "negrita": [
+          "agradece"
+        ]
+      },
+      {
+        "texto": "Que agradece con mayor fuerza si cabe a las siguientes personas:",
+        "negrita": [
+          "agradece con mayor fuerza si cabe"
+        ],
+        "subpuntos": [
+          {
+            "texto": "A Dios.",
+            "negrita": [
+              "Dios"
+            ]
+          },
+          {
+            "texto": "A DJ Chisco por su por su trabajo a los mandos de la música.",
+            "negrita": [
+              "DJ Chisco"
+            ]
+          },
+          {
+            "texto": "Al Mago Mel por la donación desinteresada del altavoz que hizo posible que pudiéramos bailar y beber bajo el sol.",
+            "negrita": [
+              "Mago Mel"
+            ]
+          },
+          {
+            "texto": "A Los Colgaos, íntimo y principal colaborador logístico, por su apoyo incondicional en la preparación y desarrollo del tardeo; así como por la donación de diferentes bebestibles.",
+            "negrita": [
+              "Los Colgaos"
+            ]
+          },
+          {
+            "texto": "A La Penúltima por la preparación y logística del Bingo.",
+            "negrita": [
+              "La Penúltima"
+            ]
+          },
+          {
+            "texto": "A El Xity / El Vicio por la donación de su altavoz.",
+            "negrita": [
+              "El Xity / El Vicio"
+            ]
+          },
+          {
+            "texto": "A Javier Baleriola, compañero, por la donación e instalación de los focos.",
+            "negrita": [
+              "Javier Baleriola"
+            ]
+          },
+          {
+            "texto": "A todo el mundo que, con su colaboración, hizo posible una tarde deliciosa (pidiendo humildes disculpas si no se han visto nombrados explícitamente)",
+            "negrita": [
+              "todo el mundo"
+            ]
+          }
+        ]
+      },
+      {
+        "texto": "Que La Jarana ha aprobado y convocado (D.M):",
+        "destacado": "El IV Tardeo de la Jarana para las Fiestas Patronales de 2027."
+      }
+    ]
+  }
+]

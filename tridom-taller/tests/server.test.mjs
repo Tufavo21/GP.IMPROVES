@@ -540,6 +540,19 @@ test('reserva de demo comercial: sin matrícula, con taller y móvil, en el mism
   await mail.processOutbox(Date.now() + 5000);
   const conf = sent.find((m) => m.kind === 'appointment' && m.to === 'd1@example.com');
   assert.ok(conf); assert.match(conf.subject, /Tu demo de Tridom Automotive Demos/); assert.match(conf.text, /Te llamamos al 600 123 451/); assert.doesNotMatch(conf.text, /Coche:/);
+  // Cada demo reservada llega al correo del dueño con los datos completos (aunque el cliente no deje correo).
+  const { setSettings } = await import('../server/db.js');
+  setSettings(workshopDb(s.id), { ownerEmail: 'dueno-tridom@example.com' });
+  assert.equal(appts.submitBooking(s.id, demo(6, { slot: { date: '2026-11-25', time: '11:00' }, email: '' }), now).ok, true);
+  await mail.processOutbox(Date.now() + 5000);
+  const alert = sent.find((m) => m.to === 'dueno-tridom@example.com');
+  assert.ok(alert); assert.match(alert.subject, /Nueva demo: Talleres Pepe 6/); assert.match(alert.text, /Móvil: 600 123 456/); assert.match(alert.text, /Correo: no lo ha dado/);
+  setSettings(workshopDb(s.id), { appointmentAlerts: false });
+  sent.length = 0;
+  assert.equal(appts.submitBooking(s.id, demo(5, { slot: { date: '2026-11-25', time: '11:30' } }), now).ok, true);
+  await mail.processOutbox(Date.now() + 5000);
+  assert.equal(sent.some((m) => m.to === 'dueno-tridom@example.com'), false); // con el aviso apagado no sale
+  setSettings(workshopDb(s.id), { appointmentAlerts: true });
   // «En un minuto»: nombre, taller, móvil y hora. El correo es opcional y, sin él, no se manda confirmación ni se mezclan dos personas.
   sent.length = 0;
   const noMail = (n, time, phone) => demo(n, { email: '', phone, slot: { date: '2026-11-24', time } });

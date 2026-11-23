@@ -237,7 +237,7 @@ export default {
       submit: 'Reservar mi demo', sending: 'Reservando…',
       pickTitle: 'Elige día y hora', pickNone: 'Ahora mismo no quedan huecos libres. Escríbenos o déjanos tus datos y te llamamos.', pickChosen: 'Tu demo: {when}',
       afternoon: 'Tarde', slotsOf: 'huecos de {min} minutos', loading: 'Cargando huecos libres…', failed: 'No hemos podido cargar los huecos. Recarga la página.',
-      okNoMail: 'Tu demo es {when}. Te llamamos al móvil que nos has dado.', okTitle: 'Demo reservada', ok: 'Te hemos escrito a {email}. Tu demo es {when}. Te llamamos a ese número.', again: 'Reservar otra',
+      okNoMail: 'Tu demo es {when}. Te llamamos al móvil que nos has dado.', okNoSlot: 'Hemos recibido tu solicitud. Te llamamos pronto al móvil que nos has dado.', okTitle: 'Demo reservada', ok: 'Te hemos escrito a {email}. Tu demo es {when}. Te llamamos a ese número.', again: 'Reservar otra',
       wa: '¿Prefieres escribirnos por WhatsApp?', waLabel: 'Escribir a Tridom por WhatsApp', waText: 'Hola, quiero ver una demo de Tridom Automotive.',
     },
     band: { text: 'El panel y la consulta de esta web funcionan con un «Taller Demo» de datos ficticios.', cta: 'Abrir el panel demo', cta2: 'Abrir la consulta' },

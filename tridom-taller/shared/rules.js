@@ -125,6 +125,7 @@ export function validateSettings(input) {
   if (input.summaryHour !== undefined && !(Number.isInteger(input.summaryHour) && input.summaryHour >= 0 && input.summaryHour <= 23)) errors.summaryHour = 'invalid';
   if (input.summaryOn !== undefined && typeof input.summaryOn !== 'boolean') errors.summaryOn = 'invalid';
   if (input.weeklyOn !== undefined && typeof input.weeklyOn !== 'boolean') errors.weeklyOn = 'invalid';
+  if (input.appointmentAlerts !== undefined && typeof input.appointmentAlerts !== 'boolean') errors.appointmentAlerts = 'invalid';
   if (input.weeklyDay !== undefined && !(Number.isInteger(input.weeklyDay) && input.weeklyDay >= 1 && input.weeklyDay <= 7)) errors.weeklyDay = 'invalid';
   if (input.weeklyHour !== undefined && !(Number.isInteger(input.weeklyHour) && input.weeklyHour >= 0 && input.weeklyHour <= 23)) errors.weeklyHour = 'invalid';
   if (input.staleDays !== undefined && !(Number.isInteger(input.staleDays) && input.staleDays >= 2 && input.staleDays <= 60)) errors.staleDays = 'invalid';

@@ -1,7 +1,7 @@
 // Citas que pide el cliente desde la web del taller (app aparte: tridom-citas). Aquí se guardan, con su día y hora, y se convierten en coche cuando llega.
 import { randomUUID } from 'node:crypto';
 import { getSettings, workshopDb } from './db.js';
-import { queueAppointmentMail } from './mail.js';
+import { queueAppointmentAlert, queueAppointmentMail } from './mail.js';
 import { localDay } from './report.js';
 import { checkSlot, scheduleCfg } from './schedule.js';
 import { createVisit, visitById } from './visits.js';
@@ -79,7 +79,9 @@ export function submitBooking(wid, input, now = Date.now()) {
   const id = randomUUID();
   db.prepare('INSERT INTO appointments (id, name, plate, email, phone, problem, status, slot_day, slot_time, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, name, plate, email, phone || null, problem, 'requested', slot?.day || null, slot?.time || null, at, at);
-  if (email) queueAppointmentMail(wid, { id, name, plate, email, phone, problem, demo, shop, slotDay: slot?.day, slotTime: slot?.time }, now);
+  const info = { id, name, plate, email, phone, problem, demo, shop, slotDay: slot?.day, slotTime: slot?.time };
+  if (email) queueAppointmentMail(wid, info, now); // confirmación al cliente
+  queueAppointmentAlert(wid, info, now); // y aviso al dueño del taller
   return { ok: true };
 }
 
