@@ -1,0 +1,101 @@
+/* Piezas comerciales de la web: titular con el antes/después, precio, preguntas, equipo, reserva de demo y WhatsApp. */
+
+/* ---------- Titular + dos móviles ---------- */
+.pain { padding: clamp(104px, 14vw, 148px) 0 clamp(56px, 8vw, 96px); background: var(--white); }
+.pain-grid { display: grid; gap: clamp(32px, 5vw, 64px); align-items: center; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.pain-copy { display: grid; gap: 24px; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 2.4vw, 28px); align-items: start; }
+.duel-col { margin: 0; display: grid; gap: 14px; justify-items: center; }
+.duel-col figcaption { display: grid; gap: 2px; text-align: center; }
+.duel-col figcaption strong { font-family: var(--font-sign); font-weight: 600; font-size: 1.375rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--blue-900); }
+.duel-col figcaption span { font-size: 0.875rem; color: var(--mute); }
+.dphone { position: relative; width: 100%; max-width: 220px; aspect-ratio: 9 / 17; padding: 20px 10px 12px; border: 3px solid var(--blue-900); border-radius: 30px; background: var(--white); overflow: hidden; transform-origin: 50% 85%; }
+.dphone[data-ring='true'] { animation: dp-ring 2.4s ease-in-out infinite; }
+.dphone-notch { position: absolute; left: 50%; top: 7px; width: 44px; height: 6px; margin-left: -22px; border-radius: 3px; background: var(--blue-900); }
+.dphone-screen { display: grid; gap: 10px; align-content: start; height: 100%; }
+.dphone-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.75rem; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.04em; }
+.dcount { font-family: var(--font-sign); font-size: 1.75rem; line-height: 1; min-width: 40px; padding: 2px 8px; text-align: center; border-radius: 999px; color: var(--white); background: var(--red); font-variant-numeric: tabular-nums; }
+.dcount--ok { background: var(--green); }
+.bubbles { display: grid; gap: 8px; }
+.bubbles li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: var(--stroke) solid var(--red); background: #fdf3f3; color: var(--red-700); font-size: 0.8125rem; font-weight: 650; line-height: 1.25; animation: dp-pop 0.35s var(--ease); }
+.bubbles svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+.calm-card { display: grid; gap: 8px; justify-items: start; padding: 10px; border-radius: 10px; border: var(--stroke) solid var(--blue-900); background: var(--blue-100); }
+.calm-card .plate { font-size: 1.25rem; }
+.calm-card p { font-size: 0.8125rem; color: var(--ink); line-height: 1.3; }
+.calm-quiet { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 650; color: #0f7a52; }
+.calm-quiet svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes dp-ring { 0%, 55%, 100% { transform: rotate(0); } 6%, 18%, 30% { transform: rotate(-3.5deg); } 12%, 24%, 36% { transform: rotate(3.5deg); } 42% { transform: rotate(-1.5deg); } 48% { transform: rotate(1.5deg); } }
+@keyframes dp-pop { from { opacity: 0; transform: translateY(-8px) scale(0.96); } }
+@media (max-width: 880px) { .pain-grid { grid-template-columns: 1fr; } .duel { max-width: 460px; margin-inline: auto; width: 100%; } }
+@media (max-width: 380px) { .dphone { padding-inline: 7px; } .bubbles li, .calm-card p { font-size: 0.75rem; } }
+
+/* ---------- Precio ---------- */
+.price-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.price-grid li { display: grid; gap: 10px; align-content: start; padding: 28px; border: var(--stroke) solid var(--blue-900); border-radius: var(--r-l); background: var(--white); }
+.price-big { font-family: var(--font-sign); font-weight: 600; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 0.95; text-transform: uppercase; color: var(--blue-500); }
+.price-grid h3 { font-size: 1.25rem; color: var(--blue-900); }
+.price-grid p { color: var(--mute); }
+.price-cta { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 32px; }
+
+/* ---------- Preguntas ---------- */
+.faq-wrap { max-width: 900px; }
+.faq { border-bottom: var(--stroke) solid var(--blue-900); }
+.faq details { border-top: var(--stroke) solid var(--blue-900); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 14px 0; cursor: pointer; list-style: none; font-weight: 650; font-size: 1.1875rem; color: var(--blue-900); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 14px; height: 14px; border-right: 3px solid var(--blue-500); border-bottom: 3px solid var(--blue-500); transform: rotate(45deg) translate(-3px, -3px); transition: transform 0.25s var(--ease); }
+.faq details[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
+.faq details p { max-width: 68ch; padding: 0 0 22px; color: var(--mute); }
+
+/* ---------- Quiénes somos ---------- */
+.team { display: grid; gap: clamp(28px, 5vw, 64px); align-items: center; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.team-photo img, .team-card { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r-l); border: var(--stroke) solid var(--blue-900); }
+.team-photo img { object-fit: cover; }
+.team-card { display: grid; place-content: center; justify-items: center; gap: 12px; background: var(--blue-100); color: var(--blue-900); }
+.team-card svg { width: 72px; height: 72px; fill: none; stroke: var(--blue-500); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.team-card strong { font-family: var(--font-sign); font-weight: 600; font-size: 2.25rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.team-copy { display: grid; gap: 20px; }
+@media (max-width: 760px) { .team { grid-template-columns: 1fr; } }
+
+/* ---------- Reserva de demo ---------- */
+.picker { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 14px; border: var(--stroke) solid var(--blue-900); border-radius: var(--r-m); background: var(--white); }
+.picker legend { padding: 0 6px; font-weight: 700; color: var(--blue-900); }
+.daystrip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+.dayb { flex: none; width: 64px; min-height: 78px; display: grid; place-items: center; align-content: center; padding: 6px 4px; border: var(--stroke) solid var(--blue-900); border-radius: var(--r-m); background: var(--white); color: var(--blue-900); text-transform: uppercase; font-size: 0.75rem; font-weight: 600; scroll-snap-align: start; }
+.dayb strong { font-family: var(--font-sign); font-size: 1.75rem; line-height: 1.05; font-weight: 600; }
+.dayb[aria-pressed='true'] { background: var(--blue-900); color: var(--white); }
+.dayb:disabled { opacity: 0.35; cursor: not-allowed; border-style: dashed; }
+.slotarea { display: grid; gap: 8px; }
+.part { font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--mute); margin-top: 4px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.slot { min-height: 48px; border: var(--stroke) solid var(--blue-900); border-radius: var(--r-m); background: var(--white); color: var(--blue-900); font-weight: 700; font-variant-numeric: tabular-nums; }
+.slot[aria-pressed='true'] { background: var(--blue-500); border-color: var(--blue-500); color: var(--white); }
+.slot:disabled { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; border-style: dashed; }
+@media (hover: hover) { .slot:not(:disabled):not([aria-pressed='true']):hover, .dayb:not(:disabled):not([aria-pressed='true']):hover { background: var(--blue-100); } }
+.pick { margin: 0; }
+.book-ok { display: grid; gap: 16px; align-content: start; }
+
+/* ---------- Cabecera y WhatsApp ---------- */
+.head-cta { display: inline-flex; }
+@media (max-width: 420px) { .head-cta { padding: 0 12px; font-size: 0.875rem; } }
+.wa-fab { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px 0 14px; border-radius: 999px; background: #1faa59; color: var(--white); font-weight: 700; text-decoration: none; border: 2px solid var(--white); }
+.wa-fab svg { width: 28px; height: 28px; fill: var(--white); }
+.wa-fab:hover { background: #178a47; }
+@media (max-width: 480px) { .wa-fab span { display: none; } .wa-fab { padding: 0 14px; } }
+
+/* ---------- Póster del 3D ---------- */
+.poster { display: grid; place-items: center; align-content: center; gap: 12px; width: 100%; height: 100%; padding: clamp(16px, 3vw, 40px); background: var(--white); }
+.poster svg { width: 100%; max-height: 70%; }
+.poster-cap { text-align: center; max-width: 42ch; }
+.poster-pulse { animation: poster-dash 1.8s linear infinite; }
+@keyframes poster-dash { to { stroke-dashoffset: -22; } }
+
+@media (prefers-reduced-motion: reduce) { .dphone, .bubbles li, .poster-pulse { animation: none !important; } }
+
+/* ---------- Sección del cliente: tres botones de estado ---------- */
+.cust-choices { grid-template-columns: repeat(3, 1fr); }
+.cust-choices .choice { text-align: center; padding: 8px 6px; }
+
+/* ---------- «Hecho en Valencia» enlaza a Google Maps ---------- */
+a.team-photo { display: block; color: inherit; text-decoration: none; transition: transform 0.2s var(--ease); }
+a.team-photo:hover { transform: translateY(-3px); }
